@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Operations dashboard prototype: Bellaire Dermatology Associates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --backdrop: #e4e5e8; --shell: #f3f3f5; --card: #ffffff; --well: #f3f3f5; --pill: #eeeef1;
+  --ink: #111113; --ink-2: #5d5d66; --ink-3: #6b6b74; --line: #ececf0; --axis: #d4d4da;
+  --context: #9b9ba5; --context-soft: #d6d6dc;
+  --focus: #6e44ff; --focus-ink: #5531e0; --focus-wash: #efe9ff;
+  --alert: #f0512e; --alert-ink: #b8361a; --alert-wash: #fde9e4;
+  --watch-ink: #7a5600; --watch-wash: #fbf0d6;
+  --r-card: 22px; --r-pill: 999px;
+  --font: "Onest", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font); background: var(--backdrop); color: var(--ink); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--focus-ink); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+p, li { max-width: 56ch; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.shell { max-width: 1280px; margin: 28px auto; background: var(--shell); border-radius: 32px; padding: 18px 24px 36px; }
+
+/* ---------- top bar */
+.topbar { background: var(--card); border-radius: 20px; padding: 10px 12px; display: flex; align-items: center; gap: 14px; }
+.mark { width: 44px; height: 44px; border-radius: 14px; background: var(--ink); display: grid; place-items: center; flex: none; }
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+nav.tabs button { border: 0; background: transparent; color: var(--ink-2); padding: 9px 14px; border-radius: var(--r-pill); cursor: pointer; font-size: 14px; font-weight: 500; transition: background .15s ease-out, color .15s ease-out; }
+nav.tabs button:hover { background: var(--pill); color: var(--ink); }
+nav.tabs button[aria-selected=true] { background: var(--ink); color: #fff; }
+.chip-select { border: 0; background: var(--pill); border-radius: var(--r-pill); padding: 8px 14px; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.chip-select select { border: 0; background: transparent; font-size: 14px; font-weight: 500; cursor: pointer; }
+.chip-btn { border: 0; background: var(--card); border-radius: var(--r-pill); padding: 8px 14px; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; color: var(--ink-2); }
+.chip-btn:hover { color: var(--ink); }
+.ico { width: 16px; height: 16px; flex: none; }
+
+/* ---------- page header */
+.pagehead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 20px; margin: 26px 4px 18px; }
+.pagehead h1 { font-size: 30px; line-height: 1.15; font-weight: 500; margin: 0; letter-spacing: -0.015em; }
+.pagehead p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; max-width: 60ch; }
+.pagehead .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* ---------- views */
+section.view { display: none; }
+section.view.on { display: block; }
+.view-intro { margin: 0 4px 16px; }
+.view-intro h2 { font-size: 22px; font-weight: 500; margin: 0 0 4px; letter-spacing: -0.01em; }
+.view-intro p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.full { grid-column: 1 / -1; }
+.card { background: var(--card); border-radius: var(--r-card); padding: 20px 22px 16px; min-width: 0; display: flex; flex-direction: column; }
+.card h3 { font-size: 16.5px; font-weight: 500; line-height: 1.35; margin: 0; max-width: 56ch; }
+.card .sub { font-size: 13.5px; color: var(--ink-2); margin: 4px 0 12px; }
+.card .chart { flex: 1; }
+.cardfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
+.cardfoot .src { max-width: 56ch; }
+.tbl-toggle { border: 0; background: var(--pill); border-radius: var(--r-pill); padding: 5px 12px; font-size: 12.5px; cursor: pointer; white-space: nowrap; color: var(--ink-2); }
+.tbl-toggle:hover { color: var(--ink); }
+.mb { margin-bottom: 16px; }
+
+/* ---------- KPI tiles: number first, plain sentence after */
+.tile { background: var(--card); border-radius: var(--r-card); padding: 18px 20px; min-width: 0; }
+.tile .num { font-size: 34px; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile .num.alert { color: var(--alert-ink); }
+.tile p { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); }
+
+/* ---------- attention list */
+.attn { list-style: none; margin: 0; padding: 0; }
+.attn li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 12px 0; align-items: center; max-width: none; }
+.attn li + li { border-top: 1px solid var(--line); }
+.attn .what { font-weight: 500; }
+.attn .who { grid-column: 1; font-size: 13px; color: var(--ink-2); }
+.attn button { grid-column: 2; grid-row: 1 / span 2; }
+.go { border: 0; background: var(--pill); border-radius: var(--r-pill); padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.go:hover { background: #e3e3e8; }
+
+/* ---------- tables */
+.tablewrap { overflow-x: auto; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.data th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+table.data td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.data td.n, table.data th.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.data tr.group td { padding-top: 18px; font-weight: 500; color: var(--ink); border-bottom: 1px solid var(--axis); }
+table.data tr.sel td { background: var(--focus-wash); }
+table.data td.alert { color: var(--alert-ink); font-weight: 500; }
+table.data .muted { color: var(--ink-3); }
+.status { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; border-radius: var(--r-pill); padding: 2px 10px; }
+.status.act { background: var(--alert-wash); color: var(--alert-ink); }
+.status.watch { background: var(--watch-wash); color: var(--watch-ink); }
+.status.ok, .status.none { color: var(--ink-3); padding: 2px 0; font-weight: 400; }
+.heat td.n { min-width: 52px; }
+
+/* ---------- charts */
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart svg.spark, table svg.spark { width: 96px; height: 26px; }
+.chart svg text { font-family: var(--font); fill: var(--ink-3); font-size: 12px; }
+.chart svg text.val { fill: var(--ink); font-size: 12.5px; font-weight: 500; }
+.chart svg text.lbl-focus { fill: var(--focus-ink); font-weight: 600; font-size: 12.5px; }
+.chart svg text.lbl-alert { fill: var(--alert-ink); font-weight: 600; font-size: 12.5px; }
+.chart svg text.note { fill: var(--ink-2); font-size: 11.5px; }
+.chart svg text.ytitle { fill: var(--ink-2); font-size: 12px; }
+
+/* ---------- selectors, calculators, lists */
+.inline-select { display: inline-flex; align-items: center; gap: 10px; background: var(--card); border-radius: var(--r-pill); padding: 8px 8px 8px 16px; margin: 0 4px 16px; font-size: 14px; }
+.inline-select select { border: 0; background: var(--pill); border-radius: var(--r-pill); padding: 6px 12px; font-weight: 500; cursor: pointer; }
+.calc { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; font-size: 14px; }
+.calc input { width: 112px; border: 0; background: var(--well); border-radius: 12px; padding: 8px 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.calc-out { margin-top: 16px; background: var(--focus-wash); border-radius: 16px; padding: 14px 16px; }
+.calc-out .res { font-size: 26px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.calc-out p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+.calc-note { font-size: 12.5px; color: var(--ink-3); margin: 12px 0 0; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 12px 0; max-width: none; }
+.steps li + li { border-top: 1px solid var(--line); }
+.steps .min { font-size: 22px; font-weight: 400; }
+.steps .min small { font-size: 12px; color: var(--ink-3); }
+.steps b { font-weight: 500; display: block; }
+.small { font-size: 13px; color: var(--ink-2); }
+.srcs { margin: 0; padding-left: 20px; }
+.srcs li { margin-bottom: 8px; font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; max-width: 92ch; }
+dl.defs { margin: 0; display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 0; font-size: 14px; }
+dl.defs dt { font-weight: 500; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+dl.defs dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); max-width: 56ch; text-wrap: pretty; }
+
+.tip { position: fixed; pointer-events: none; z-index: 50; background: var(--ink); color: #fff; border-radius: 12px; padding: 8px 12px; font-size: 13px; min-width: 120px; display: none; box-shadow: 0 8px 24px rgba(17,17,19,.18); }
+.tip .t { color: rgba(255,255,255,.75); margin-bottom: 2px; font-size: 12px; }
+.tip .r { display: flex; align-items: center; gap: 8px; }
+.tip .r i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tip b { font-weight: 600; }
+footer.foot { margin: 32px 4px 0; padding-top: 16px; border-top: 1px solid #dcdce2; font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
+
+@media (max-width: 1080px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .topbar { flex-wrap: wrap; } nav.tabs { order: 3; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } nav.tabs button { flex: none; } .topbar .chip-select { margin-left: auto; } }
+@media (max-width: 720px) {
+  .shell { margin: 0; border-radius: 0; padding: 12px 14px 28px; }
+  .g2, .g3 { grid-template-columns: 1fr; }
+  .pagehead h1 { font-size: 24px; }
+  .tile .num { font-size: 28px; }
+  dl.defs { grid-template-columns: 1fr; } dl.defs dt { border-bottom: 0; padding-bottom: 0; }
+}
+@media (max-width: 480px) { .g4 { grid-template-columns: 1fr 1fr; } .attn li { grid-template-columns: 1fr; } .attn button { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; } }
+@media print {
+  body { background: #fff; } .shell { margin: 0; padding: 0; background: #fff; }
+  .topbar, .pagehead .tools, .tbl-toggle, .go, .inline-select { display: none; }
+  section.view { display: block !important; break-before: page; } .card, .tile { break-inside: avoid; border: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="#fff"><rect x="2" y="2" width="7" height="9" rx="2"/><rect x="11" y="2" width="7" height="5" rx="2"/><rect x="2" y="13" width="7" height="5" rx="2"/><rect x="11" y="9" width="7" height="9" rx="2"/></svg></div>
+    <nav class="tabs" role="tablist" aria-label="Dashboard views">
+      <button role="tab" data-view="summary" aria-selected="true">Summary</button>
+      <button role="tab" data-view="finance" aria-selected="false">Finance</button>
+      <button role="tab" data-view="billing" aria-selected="false">Billing</button>
+      <button role="tab" data-view="scheduling" aria-selected="false">Scheduling</button>
+      <button role="tab" data-view="providers" aria-selected="false">Providers</button>
+      <button role="tab" data-view="cosmetic" aria-selected="false">Cosmetic</button>
+      <button role="tab" data-view="people" aria-selected="false">People</button>
+      <button role="tab" data-view="patients" aria-selected="false">Patients</button>
+      <button role="tab" data-view="initiatives" aria-selected="false">Initiatives</button>
+      <button role="tab" data-view="notes" aria-selected="false">Data notes</button>
+    </nav>
+    <label class="chip-select"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><span class="sr">Month</span><select id="month" aria-label="Month"></select></label>
+  </header>
+
+  <div class="pagehead">
+    <div>
+      <h1>Bellaire Dermatology operations</h1>
+      <p id="asof"></p>
+    </div>
+    <div class="tools">
+      <button class="chip-btn" type="button" id="export-btn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5v1h11v-1"/></svg>Export CSV</button>
+      <button class="chip-btn" type="button" id="print-btn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6V2h8v4M4 12H2.5V7.5A1.5 1.5 0 0 1 4 6h8a1.5 1.5 0 0 1 1.5 1.5V12H12M4 10h8v4H4z"/></svg>Print</button>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <section class="view on" id="v-summary" role="tabpanel" aria-label="Summary">
+    <div class="view-intro"><h2 id="sum-title"></h2><p>For the physician owners and the management team. Start here each week: what is off target, who owns it, and where to look.</p></div>
+    <div class="card mb"><h3 id="attn-title"></h3><p class="sub">Measures more than 5% off target this month, largest gap first.</p><ol class="attn" id="attn"></ol></div>
+    <div class="card"><h3>Every measure, against its target</h3><p class="sub">Revenue, collections, margin, cash, A/R, labor cost, productivity, cosmetic, recruiting, patient satisfaction and initiatives. Trend lines show the past 12 months; the last point is this month.</p><div class="tablewrap"><table class="data" id="scorecard"></table></div>
+      <div class="cardfoot"><span class="src">Rating and review replies are public data. Everything else is illustrative until connected to ModMed EMA and the accounting system.</span></div></div>
+  </section>
+
+  <!-- FINANCE -->
+  <section class="view" id="v-finance" role="tabpanel" aria-label="Finance">
+    <div class="view-intro"><h2>Finance</h2><p>For the physician owners and COO: budget, margin and cash, and which costs are running over.</p></div>
+    <div class="grid g3 mb" id="fin-tiles"></div>
+    <div class="grid g2">
+      <div class="card" data-chart="coll"></div>
+      <div class="card" data-chart="margin"></div>
+      <div class="card" data-chart="expense"></div>
+      <div class="card" data-chart="cash"></div>
+      <div class="card full" data-chart="lines"></div>
+    </div>
+  </section>
+
+  <!-- BILLING -->
+  <section class="view" id="v-billing" role="tabpanel" aria-label="Billing">
+    <div class="view-intro"><h2>Billing and revenue cycle</h2><p>For the billing manager and front desk manager: where this week's follow-up work should go, and whether front-end fixes are holding.</p></div>
+    <div class="grid g3 mb" id="bill-tiles"></div>
+    <div class="grid g2">
+      <div class="card" data-chart="denials"></div>
+      <div class="card" data-chart="aging"></div>
+      <div class="card" data-chart="elig"></div>
+      <div class="card" data-chart="pos"></div>
+      <div class="card" data-chart="ardays"></div>
+      <div class="card" id="calc1-card"><h3>What collecting more at the visit could be worth</h3><p class="sub">A scenario, not a forecast. Change any assumption and the range recalculates.</p><div id="calc1"></div></div>
+    </div>
+  </section>
+
+  <!-- SCHEDULING -->
+  <section class="view" id="v-scheduling" role="tabpanel" aria-label="Scheduling">
+    <div class="view-intro"><h2>Scheduling and patient access</h2><p>For the front desk manager and medical director: where to book new patients this month, and which templates need work.</p></div>
+    <div class="grid g3 mb" id="sched-tiles"></div>
+    <div class="grid g2">
+      <div class="card" data-chart="nextavail"></div>
+      <div class="card" data-chart="slots"></div>
+      <div class="card" data-chart="tna"></div>
+      <div class="card" data-chart="waitdist"></div>
+      <div class="card" data-chart="routine"></div>
+      <div class="card" id="calc2-card"><h3>What freeing physician time could be worth</h3><p class="sub">A scenario, not a forecast. Change any assumption and the range recalculates.</p><div id="calc2"></div></div>
+    </div>
+  </section>
+
+  <!-- PROVIDERS -->
+  <section class="view" id="v-providers" role="tabpanel" aria-label="Providers">
+    <div class="view-intro"><h2>Provider view</h2><p>For each physician, PA and NP, and the medical director: one provider's numbers next to their peers', including ramp-up for new providers.</p></div>
+    <label class="inline-select">Showing<select id="prov-sel" aria-label="Provider"></select></label>
+    <div class="grid g4 mb" id="prov-tiles"></div>
+    <div class="grid g2">
+      <div class="card" data-chart="pvol"></div>
+      <div class="card" data-chart="ppeers"></div>
+      <div class="card full" data-chart="ptable"></div>
+    </div>
+  </section>
+
+  <!-- COSMETIC -->
+  <section class="view" id="v-cosmetic" role="tabpanel" aria-label="Cosmetic">
+    <div class="view-intro"><h2>Cosmetic services</h2><p>For the cosmetic manager and COO: revenue, which services drive it, and whether patients come back. Pricing and treatment choices stay with the clinicians.</p></div>
+    <div class="grid g3 mb" id="cos-tiles"></div>
+    <div class="grid g2">
+      <div class="card" data-chart="cosrev"></div>
+      <div class="card" data-chart="cosmix"></div>
+      <div class="card" data-chart="rebook"></div>
+      <div class="card" data-chart="members"></div>
+    </div>
+  </section>
+
+  <!-- PEOPLE -->
+  <section class="view" id="v-people" role="tabpanel" aria-label="People">
+    <div class="view-intro"><h2>People and recruiting</h2><p>For the HR manager and COO: staffing cost, where people are leaving, and which open roles and provider searches are stuck.</p></div>
+    <div class="grid g3 mb" id="ppl-tiles"></div>
+    <div class="grid g2">
+      <div class="card" data-chart="turnover"></div>
+      <div class="card" data-chart="labor"></div>
+      <div class="card" data-chart="positions"></div>
+      <div class="card" data-chart="searches"></div>
+    </div>
+  </section>
+
+  <!-- PATIENTS -->
+  <section class="view" id="v-patients" role="tabpanel" aria-label="Patients">
+    <div class="view-intro"><h2>Patient feedback</h2><p>For the patient experience lead and every manager: what unhappy patients say, and whether it is changing. All public data.</p></div>
+    <div class="grid g3 mb" id="pat-tiles"></div>
+    <div class="grid g2">
+      <div class="card full" data-chart="themes"></div>
+    </div>
+  </section>
+
+  <!-- INITIATIVES -->
+  <section class="view" id="v-initiatives" role="tabpanel" aria-label="Initiatives">
+    <div class="view-intro"><h2>Initiatives</h2><p>For the weekly management meeting. Each initiative has one owner, a due date, and the dashboard measure that shows whether it worked. Owners are roles, not people.</p></div>
+    <div class="card mb"><h3 id="init-title"></h3><p class="sub">“Now” is this month's value from the other views. Targets would be confirmed with the physician owners.</p><div class="tablewrap" id="init-wrap"></div></div>
+    <div class="grid g2">
+      <div class="card"><h3>Weekly management meeting, 45 minutes</h3><p class="sub">Run from this dashboard, with written follow-up.</p><ol class="steps" id="cadence"></ol></div>
+      <div class="card"><h3>What each manager owns and reports</h3><p class="sub">One owner per measure.</p><div class="tablewrap" id="raci"></div></div>
+    </div>
+  </section>
+
+  <!-- DATA NOTES -->
+  <section class="view" id="v-notes" role="tabpanel" aria-label="Data notes">
+    <div class="view-intro"><h2>Data notes</h2><p>What each measure means, where the numbers come from, and what is real versus illustrative.</p></div>
+    <div class="card mb"><h3>Definitions</h3><p class="sub">Plain-language definitions for every measure on the dashboard.</p><dl class="defs" id="defs"></dl></div>
+    <div class="grid g2 mb">
+      <div class="card"><h3>Public data</h3><p class="sub">Marked “Public data” wherever it appears.</p><div id="method-public"></div></div>
+      <div class="card"><h3>Illustrative data</h3><p class="sub">Everything not marked public.</p><div id="method-synth"></div></div>
+    </div>
+    <div class="card"><h3>Sources</h3><p class="sub">Benchmarks and vendor documentation behind targets and scenarios.</p><ol class="srcs" id="sources"></ol></div>
+  </section>
+
+  <footer class="foot">
+    <span>Working prototype by Damiyr Leonard, December 2026. Not Bellaire's data except where marked public.</span>
+    <span><a href="mailto:damidre@gmail.com">damidre@gmail.com</a> · <a href="https://www.linkedin.com/in/damiyr" target="_blank" rel="noopener">linkedin.com/in/damiyr</a></span>
+  </footer>
+</div>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script id="data" type="application/json">{"months": ["2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "labels": ["Dec 25", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"], "labels_long": ["December 2025", "January 2026", "February 2026", "March 2026", "April 2026", "May 2026", "June 2026", "July 2026", "August 2026", "September 2026", "October 2026", "November 2026"], "practice": {"collections": [1045805, 897764, 931089, 1048688, 1046230, 1040854, 979017, 1030212, 1003576, 1018887, 1035834, 986070], "by_line": {"Medical": [652095, 590243, 605829, 674201, 678557, 677935, 650327, 697574, 663309, 674019, 666493, 617589], "Mohs & surgical": [138771, 128506, 145127, 150862, 144927, 142019, 143455, 154164, 146757, 138053, 142243, 134202], "Cosmetic": [216663, 143260, 150989, 182597, 190601, 189017, 158375, 148754, 162615, 173365, 192201, 191318], "Clinical research": [38276, 35755, 29144, 41028, 32145, 31883, 26860, 29720, 30895, 33450, 34897, 42961]}, "expenses": {"Staff (non-provider)": [292708, 303227, 299511, 294518, 298669, 300826, 307860, 307004, 299896, 299750, 305360, 302964], "Provider compensation": [228681, 233154, 231611, 233988, 229181, 229491, 233820, 236076, 229379, 230783, 231032, 231086], "Occupancy": [68000, 68000, 68000, 68000, 68000, 68000, 68000, 68000, 68000, 68000, 68000, 68000], "Supplies & product": [82327, 66010, 68794, 78984, 75884, 75430, 70128, 80476, 78761, 78379, 76855, 76370], "Other operating": [61145, 60900, 62725, 60377, 60605, 60181, 63868, 64258, 59141, 60643, 63968, 58832]}, "total_expenses": [732861, 731291, 730641, 735867, 732339, 733928, 743676, 755814, 735177, 737555, 745215, 737252], "margin": [312944, 166473, 200448, 312821, 313891, 306926, 235341, 274398, 268399, 281332, 290619, 248818], "owner_distributions": [256614, 136508, 164367, 256513, 257391, 251679, 192980, 225006, 220087, 230692, 238308, 204031], "capex": [0, 0, 0, 95000, 0, 0, 0, 0, 140000, 0, 0, 0], "cash_end": [1503645, 1549511, 1579757, 1563250, 1614823, 1683109, 1742293, 1801922, 1688881, 1738375, 1794280, 1828965], "visits": [4506, 5050, 4808, 5185, 5000, 4692, 5027, 5126, 5065, 4997, 5132, 4576], "elig_verified_48h": [0.495, 0.496, 0.498, 0.506, 0.517, 0.518, 0.538, 0.49, 0.542, 0.507, 0.533, 0.52], "pos_collection_rate": [0.362, 0.326, 0.35, 0.372, 0.35, 0.375, 0.356, 0.383, 0.383, 0.394, 0.37, 0.396], "denial_rate": [0.097, 0.12, 0.113, 0.105, 0.102, 0.096, 0.094, 0.098, 0.094, 0.094, 0.093, 0.096], "ar_days": [42.2, 48.0, 45.6, 43.5, 42.2, 41.3, 40.8, 41.0, 41.3, 41.7, 40.6, 41.9], "net_collection_rate": [0.955, 0.933, 0.943, 0.941, 0.942, 0.947, 0.956, 0.959, 0.951, 0.958, 0.959, 0.949], "patient_resp_share": [0.2, 0.31, 0.29, 0.26, 0.24, 0.22, 0.21, 0.2, 0.19, 0.19, 0.18, 0.19], "patient_writeoff": [17914, 23268, 24354, 23726, 21121, 19078, 18629, 17784, 15103, 15600, 15370, 15007], "denial_reasons": {"Eligibility / registration": 0.38, "Prior authorization": 0.14, "Coding / modifier": 0.17, "Medical necessity": 0.12, "Duplicate / timely filing": 0.07, "Other": 0.12}, "ar_aging": [{"bucket": "0-30", "payer": 523793, "patient": 114979}, {"bucket": "31-60", "payer": 180759, "patient": 77468}, {"bucket": "61-90", "payer": 92690, "patient": 56810}, {"bucket": "91-120", "payer": 59800, "patient": 48927}, {"bucket": "120+", "payer": 97854, "patient": 106009}], "budget": [1033826, 899198, 940118, 1039342, 1048034, 1052614, 1000629, 1025903, 1030015, 1014536, 1052614, 1003169], "budget_cos": [217301, 139073, 147765, 182533, 191225, 187748, 159934, 152980, 165149, 173841, 187748, 194702], "expense_targets": {"Staff (non-provider)": 0.28, "Provider compensation": 0.22, "Occupancy": 0.065, "Supplies & product": 0.08, "Other operating": 0.06}, "denials_detail": [{"reason": "Eligibility / registration", "claims": 153, "dollars": 18377}, {"reason": "Prior authorization", "claims": 56, "dollars": 17490}, {"reason": "Coding / modifier", "claims": 69, "dollars": 10962}, {"reason": "Medical necessity", "claims": 48, "dollars": 10156}, {"reason": "Duplicate / timely filing", "claims": 28, "dollars": 3949}, {"reason": "Other", "claims": 48, "dollars": 6287}], "claims_month": 4200}, "providers": [{"id": "MD-A", "role": "Physician", "label": "Dr. John Doe", "collections_ttm": 1228655, "visits_per_day": 32.3, "clinic_days_wk": 4.5, "third_next_available_days": 67, "template_fill": 0.967, "no_show": 0.039, "arrival_to_provider_median_min": 39, "arrival_to_provider_p90_min": 78, "returning_routine_share": 0.44, "open_np_slots": [0, 0, 0, 1], "new_patient_share": 0.12, "visits_per_day_m": [30.9, 30.4, 30.6, 32.2, 32.6, 32.7, 31.3, 31.9, 32.6, 32.1, 31.9, 31.0], "visits_m": [528, 575, 551, 638, 616, 589, 592, 632, 616, 607, 632, 530], "collections_per_visit": 173}, {"id": "MD-B", "role": "Physician", "label": "Dr. Jane Doe", "collections_ttm": 1058758, "visits_per_day": 28.2, "clinic_days_wk": 4.0, "third_next_available_days": 55, "template_fill": 0.97, "no_show": 0.041, "arrival_to_provider_median_min": 42, "arrival_to_provider_p90_min": 90, "returning_routine_share": 0.46, "open_np_slots": [0, 0, 0, 1], "new_patient_share": 0.14, "visits_per_day_m": [27.2, 25.5, 26.7, 28.8, 27.4, 28.2, 27.0, 27.6, 27.9, 27.5, 28.1, 27.4], "visits_m": [413, 428, 427, 507, 460, 451, 454, 486, 469, 462, 495, 416], "collections_per_visit": 194}, {"id": "MD-C", "role": "Physician", "label": "Dr. Juan Doe", "collections_ttm": 987641, "visits_per_day": 26.6, "clinic_days_wk": 4.0, "third_next_available_days": 41, "template_fill": 0.966, "no_show": 0.042, "arrival_to_provider_median_min": 41, "arrival_to_provider_p90_min": 76, "returning_routine_share": 0.43, "open_np_slots": [0, 0, 0, 1], "new_patient_share": 0.13, "visits_per_day_m": [25.8, 24.3, 24.7, 26.2, 27.0, 26.8, 26.4, 27.2, 26.6, 25.7, 26.2, 25.0], "visits_m": [392, 408, 395, 461, 454, 429, 444, 479, 447, 432, 461, 380], "collections_per_visit": 191}, {"id": "MD-D", "role": "Physician", "label": "Dr. Julia Doe", "collections_ttm": 911458, "visits_per_day": 25.2, "clinic_days_wk": 4.0, "third_next_available_days": 67, "template_fill": 0.948, "no_show": 0.043, "arrival_to_provider_median_min": 38, "arrival_to_provider_p90_min": 90, "returning_routine_share": 0.48, "open_np_slots": [0, 0, 0, 1], "new_patient_share": 0.14, "visits_per_day_m": [25.1, 22.9, 24.5, 25.7, 24.5, 25.0, 25.2, 26.0, 25.0, 24.5, 24.7, 24.6], "visits_m": [382, 385, 392, 452, 412, 400, 423, 458, 420, 412, 435, 374], "collections_per_visit": 184}, {"id": "MOHS", "role": "Mohs surgeon", "label": "Dr. James Doe", "collections_ttm": 1728573, "visits_per_day": 13.9, "clinic_days_wk": 4.0, "third_next_available_days": 22, "template_fill": 0.992, "no_show": 0.042, "arrival_to_provider_median_min": 25, "arrival_to_provider_p90_min": 42, "returning_routine_share": 0.51, "open_np_slots": [1, 0, 0, 2], "new_patient_share": 0.29, "visits_per_day_m": [13.8, 12.5, 13.3, 14.0, 14.2, 14.1, 13.8, 13.9, 14.2, 13.4, 13.9, 13.2], "visits_m": [210, 210, 213, 246, 239, 226, 232, 245, 239, 225, 245, 201], "collections_per_visit": 633}, {"id": "APP-1", "role": "PA/NP", "label": "Jack Doe, PA", "collections_ttm": 733800, "visits_per_day": 31.2, "clinic_days_wk": 4.5, "third_next_available_days": 1, "template_fill": 0.806, "no_show": 0.083, "arrival_to_provider_median_min": 20, "arrival_to_provider_p90_min": 41, "returning_routine_share": 0.43, "open_np_slots": [8, 1, 6, 8], "new_patient_share": 0.38, "visits_per_day_m": [31.0, 28.3, 29.1, 31.1, 31.3, 31.7, 30.1, 32.4, 30.9, 31.5, 32.1, 30.8], "visits_m": [530, 535, 524, 616, 592, 571, 569, 642, 584, 595, 636, 527], "collections_per_visit": 106}, {"id": "APP-2", "role": "PA/NP", "label": "Jasmine Doe, NP", "collections_ttm": 693234, "visits_per_day": 29.6, "clinic_days_wk": 4.5, "third_next_available_days": 1, "template_fill": 0.839, "no_show": 0.075, "arrival_to_provider_median_min": 24, "arrival_to_provider_p90_min": 43, "returning_routine_share": 0.4, "open_np_slots": [7, 4, 5, 7], "new_patient_share": 0.37, "visits_per_day_m": [27.9, 27.1, 28.6, 29.7, 29.4, 30.0, 28.6, 30.7, 29.4, 29.1, 29.3, 28.9], "visits_m": [477, 512, 515, 588, 556, 540, 541, 608, 556, 550, 580, 494], "collections_per_visit": 106}, {"id": "APP-3", "role": "PA/NP", "label": "Jordan Doe, PA", "collections_ttm": 633446, "visits_per_day": 27.5, "clinic_days_wk": 4.0, "third_next_available_days": 3, "template_fill": 0.849, "no_show": 0.074, "arrival_to_provider_median_min": 20, "arrival_to_provider_p90_min": 46, "returning_routine_share": 0.41, "open_np_slots": [6, 4, 5, 6], "new_patient_share": 0.38, "visits_per_day_m": [26.8, 24.8, 25.6, 27.4, 27.3, 27.8, 27.2, 28.2, 26.9, 27.4, 28.3, 25.9], "visits_m": [407, 417, 410, 482, 459, 445, 457, 496, 452, 460, 498, 394], "collections_per_visit": 118}, {"id": "APP-4", "role": "PA/NP", "label": "Joy Doe, NP", "collections_ttm": 614096, "visits_per_day": 28.0, "clinic_days_wk": 4.0, "third_next_available_days": 3, "template_fill": 0.846, "no_show": 0.083, "arrival_to_provider_median_min": 20, "arrival_to_provider_p90_min": 41, "returning_routine_share": 0.39, "open_np_slots": [9, 3, 4, 6], "new_patient_share": 0.32, "visits_per_day_m": [27.3, 25.9, 26.4, 27.2, 28.2, 27.8, 26.8, 27.5, 28.4, 26.9, 28.1, 27.2], "visits_m": [415, 435, 422, 479, 474, 445, 450, 484, 477, 452, 495, 413], "collections_per_visit": 113}, {"id": "APP-5", "role": "PA/NP", "label": "Javier Doe, PA", "collections_ttm": 549296, "visits_per_day": 24.1, "clinic_days_wk": 4.0, "third_next_available_days": 3, "template_fill": 0.844, "no_show": 0.075, "arrival_to_provider_median_min": 23, "arrival_to_provider_p90_min": 47, "returning_routine_share": 0.38, "open_np_slots": [6, 1, 4, 11], "new_patient_share": 0.36, "visits_per_day_m": [23.9, 21.8, 23.1, 23.4, 23.7, 23.6, 23.2, 24.9, 23.8, 23.6, 24.1, 23.6], "visits_m": [363, 366, 370, 412, 398, 378, 390, 438, 400, 396, 424, 359], "collections_per_visit": 117}, {"id": "APP-6", "role": "PA/NP", "label": "Jenna Doe, PA", "collections_ttm": 176000, "visits_per_day": 20.1, "clinic_days_wk": 3.5, "third_next_available_days": 6, "template_fill": 0.817, "no_show": 0.077, "arrival_to_provider_median_min": 20, "arrival_to_provider_p90_min": 44, "returning_routine_share": 0.44, "start": "June 2026", "ramp_plan": [null, null, null, null, null, null, 10, 14, 17, 20, 22, 24], "open_np_slots": [24, 9, 15, 26], "new_patient_share": 0.46, "visits_per_day_m": [null, null, null, null, null, null, 9.5, 13.2, 15.8, 17.6, 19.4, 20.1], "visits_m": [null, null, null, null, null, null, 140, 203, 232, 259, 299, 267], "collections_per_visit": 126}], "next_weeks": ["Dec 14", "Dec 21", "Dec 28", "Jan 4"], "wait_bins": ["<15", "15-29", "30-44", "45-59", "60-89", "90+"], "wait_dist": {"Physician": [0.1, 0.21, 0.24, 0.18, 0.17, 0.1], "PA/NP": [0.24, 0.34, 0.22, 0.11, 0.07, 0.02]}, "people": {"fte_by_dept": {"Front desk & call center": 14, "Clinical support (MA/RN)": 24, "Billing & insurance": 6, "Surgical / Mohs team": 6, "Cosmetic & aesthetics": 7, "Clinical research": 4, "Admin, IT & facilities": 5}, "turnover_ttm": {"Front desk & call center": 0.48, "Clinical support (MA/RN)": 0.41, "Billing & insurance": 0.17, "Surgical / Mohs team": 0.12, "Cosmetic & aesthetics": 0.21, "Clinical research": 0.1, "Admin, IT & facilities": 0.08}, "open_staff_reqs": 6, "pipeline": [{"role": "Dermatologist (BC/BE)", "stages": {"Sourced": 34, "Screened": 11, "Interviewed": 4, "Site visit": 2, "Offer": 0}}, {"role": "Mohs surgeon", "stages": {"Sourced": 12, "Screened": 5, "Interviewed": 2, "Site visit": 1, "Offer": 0}}], "labor_cost_pct": [0.28, 0.338, 0.322, 0.281, 0.285, 0.289, 0.314, 0.298, 0.299, 0.294, 0.295, 0.307], "searches": [{"role": "Dermatologist (BC/BE)", "opened": "Aug 3, 2026", "days_open": 129, "next": "Second site visit, Jan 8", "stalled": false}, {"role": "Mohs surgeon", "opened": "Sep 14, 2026", "days_open": 87, "next": "No candidate scheduled", "stalled": true}], "open_positions": [{"role": "Medical assistant", "dept": "Clinical support (MA/RN)", "count": 3, "days_open": 34, "stage": "Interviewing"}, {"role": "Front desk coordinator", "dept": "Front desk & call center", "count": 2, "days_open": 21, "stage": "Screening"}, {"role": "Insurance verification specialist", "dept": "Billing & insurance", "count": 1, "days_open": 48, "stage": "Offer out"}], "time_to_fill_target": 30}, "cosmetic": {"mix_ttm": {"Neurotoxin": 650924, "Filler": 461946, "Energy devices & lasers": 440949, "Body contouring": 230973, "Facials & peels": 146983, "Skincare retail": 104988, "Memberships": 62993}, "members": [153, 158, 157, 162, 163, 172, 175, 180, 186, 188, 186, 195], "rebook_90d": [0.455, 0.443, 0.431, 0.437, 0.457, 0.428, 0.427, 0.451, 0.426, 0.454, 0.443, 0.438], "avg_ticket": [538, 533, 536, 544, 508, 533, 500, 534, 526, 516, 522, 511]}, "access_public": {"rows": [{"label": "PA/NP 1", "role": "PA/NP", "days": 1, "text": "1 day"}, {"label": "PA/NP 2", "role": "PA/NP", "days": 1, "text": "1 day"}, {"label": "PA/NP 3", "role": "PA/NP", "days": 1, "text": "1 day"}, {"label": "PA/NP 4", "role": "PA/NP", "days": 6, "text": "6 days"}, {"label": "PA/NP 5", "role": "PA/NP", "days": 7, "text": "7 days"}, {"label": "PA/NP 6", "role": "PA/NP", "days": 21, "text": "21 days"}, {"label": "Physician 1", "role": "Physician", "days": 7, "text": "7 days"}, {"label": "Physician 2", "role": "Physician", "days": 55, "text": "55 days"}, {"label": "Physician 3", "role": "Physician", "days": 70, "text": "70 days"}, {"label": "Physician 4", "role": "Physician", "days": null, "text": "Phone only"}], "caption": "Days from Dec 10, 2026 to the next online opening for a medical new-patient visit, from the practice's online booking page. One physician is bookable by phone only. Openings move during the day; this is one snapshot."}, "reviews": {"rating": 4.9, "total": 3987, "low_share": 0.021319287684976172, "stars": [{"label": "5 stars", "share": 0.9563581640331076, "low": false}, {"label": "4 stars", "share": 0.022322548281916228, "low": false}, {"label": "1 to 3 stars", "share": 0.021319287684976172, "low": true}], "low_total": 85}, "targets": {"net_collection_rate": 0.96, "margin": 0.25, "cash_months": 2.0, "denial_rate": 0.05, "ar_days": 40, "labor_cost_pct": 0.28, "tna_physician_days": 14, "rebook_90d": 0.46, "no_show": 0.06, "elig_verified": 0.95, "pos_collection_rate": 0.6, "rating": 4.8, "turnover_alert": 0.35}, "assumptions": {"patient_resp_pct": 20, "patient_uncollected_pct": 15, "uncollected_cut_low": 20, "uncollected_cut_high": 40, "claims_per_year": 50000, "elig_denial_pct": 2, "rework_cost": 25, "calc1_note": "Defaults are assumptions; replace them with figures from EMA reports. 15% uncollected is deliberately conservative: patients repaid only 46% of billed balances on average in national hospital data (source 5). Avoided rework counts 60% of eligibility denials as preventable.", "md_clinic_days": 200, "shift_low": 2, "shift_high": 4, "slot_value_delta": 60, "refill_per_day": 2, "avg_visit_collections": 150, "practice_days": 245, "calc2_note": "Defaults are assumptions. $60 is the gap between a routine follow-up and a new-patient or procedure visit, before any procedures that new visits lead to. The low case counts half of the refilled cancellations."}, "feedback": {"n_all": 54, "n_rec": 29, "replied_rec": 14, "groups": [{"label": "Waiting to be seen", "short": "waiting", "all": 16, "rec": 9}, {"label": "Billing or coverage surprise", "short": "billing surprises", "all": 13, "rec": 8}, {"label": "Visit felt rushed", "short": "rushed visits", "all": 10, "rec": 6}, {"label": "Front desk interaction", "short": "the front desk", "all": 14, "rec": 3}, {"label": "Felt pushed to buy", "short": "upselling", "all": 6, "rec": 2}, {"label": "Scheduling or reminder error", "short": "scheduling errors", "all": 7, "rec": 1}, {"label": "Phone access", "short": "phone access", "all": 6, "rec": 0}, {"label": "Results or prescriptions", "short": "results", "all": 3, "rec": 0}, {"label": "Facility", "short": "the facility", "all": 3, "rec": 2}]}, "definitions": [["Net collections", "Money actually received in the month from insurers and patients, after refunds."], ["Budget", "The monthly collections plan from the annual budget, including normal seasonality."], ["Operating margin", "Collections minus operating expenses (including employed provider pay), before owner distributions, as a share of collections."], ["Cash on hand, months of expense", "Month-end cash divided by that month's operating expense: how long the practice could run with no collections."], ["Days in A/R", "Accounts receivable divided by average daily collections: how long, on average, it takes to get paid."], ["Net collection rate", "Payments received divided by what the practice was contractually owed. Shows how much collectible money is lost."], ["Claims denied on first submission", "Share of claims an insurer rejects the first time they are sent. Each denial costs rework and delays payment."], ["Insurance verified 48+ hours ahead", "Share of scheduled visits whose coverage was checked at least two days before the appointment."], ["Patient balance collected at the visit", "Of what patients owe for a visit, the share collected at check-in or check-out instead of by statement."], ["Third-next-available appointment", "Days until the third open slot for a visit type. The standard access measure, because it ignores one-off cancellations."], ["No-show rate", "Booked visits where the patient did not come and did not cancel, as a share of booked visits."], ["Template filled", "Share of a provider's available slots that were booked."], ["Collected per visit", "A provider's collections over 12 months divided by their visits. It reflects visit mix and procedures, not effort."], ["90-day rebooking", "Share of cosmetic patients who book another cosmetic visit within 90 days."], ["Staff turnover", "Departures over the past 12 months divided by average headcount."], ["Public data", "Google reviews and the online booking page as anyone could see them on Dec 10, 2026. Every other number is illustrative."]], "initiatives": [{"short": "Verify insurance 3 business days ahead", "name": "Verify insurance for every scheduled visit 3 business days ahead; work failures from a daily queue", "owner": "Billing manager", "start": "Week 1", "due": "Day 30", "status": "Not started", "metric": "Visits verified 48h+ ahead", "target": "95%", "base": "elig"}, {"short": "Estimates and collection at check-in", "name": "Give a cost estimate and collect at check-in, including a medical-vs-cosmetic coverage conversation before procedures", "owner": "Front desk & call center manager", "start": "Day 15", "due": "Day 60", "status": "Not started", "metric": "Patient balance collected at visit", "target": "60%", "base": "pos"}, {"short": "Physician + PA/NP care-team templates", "name": "Physician + PA/NP care-team templates: protect physician slots for new patients and procedures", "owner": "Medical director with COO", "start": "Day 30", "due": "Day 90", "status": "Not started", "metric": "Physician third-next-available", "target": "14 days", "base": "tna"}, {"short": "On-time starts and running-late texts", "name": "Start on time: first-patient-of-day rooming standard and a running-late text when a provider is 20+ minutes behind", "owner": "Clinical operations manager", "start": "Day 15", "due": "Day 45", "status": "Not started", "metric": "Arrival-to-provider, median and 90th percentile", "target": "20 / 45 min", "base": "wait"}, {"short": "Automated waitlist refills", "name": "Fill cancellations from a waitlist through the online booking tool", "owner": "Front desk & call center manager", "start": "Day 15", "due": "Day 45", "status": "Not started", "metric": "Cancelled slots refilled per day", "target": "50% refilled", "base": "refill"}, {"short": "Reply to every low-star review in 2 days", "name": "Reply personally to every 1–3 star review within 2 business days; route themes to managers monthly", "owner": "Patient experience lead", "start": "Week 1", "due": "Day 30", "status": "Not started", "metric": "Low-star reviews answered within 2 days", "target": "100%", "base": "reply"}, {"short": "Documented provider recruiting pipeline", "name": "Documented recruiting pipeline for the open dermatologist and Mohs surgeon searches", "owner": "COO", "start": "Week 1", "due": "Ongoing", "status": "Not started", "metric": "Candidates by stage; days each search is open", "target": "Weekly review", "base": "recruit"}], "cadence": [{"what": "Exceptions only", "min": 10, "how": "Walk the measures marked Off target or Near target on the Summary; each owner says what changed and why."}, {"what": "Initiative check-ins", "min": 15, "how": "Each owner: done last week, next step, anything blocked. Late items get a new date or are escalated, never left vague."}, {"what": "People", "min": 5, "how": "Open positions, new hires starting, anyone who needs support, and one piece of strong work to recognize."}, {"what": "Decisions", "min": 10, "how": "Decisions are written into the log with an owner and a due date before the meeting ends."}, {"what": "Same-day recap", "min": 5, "how": "A short written recap goes to every manager the same day, so follow-up never depends on memory."}], "raci": [{"role": "Billing manager", "owns": "Eligibility, claims, denials, A/R", "reports": "Days in A/R, denial rate, % verified 48h+ ahead"}, {"role": "Front desk & call center manager", "owns": "Check-in/out, phones, collections at the visit, waitlist", "reports": "Collected at visit, call answer rate, refilled slots"}, {"role": "Clinical operations manager", "owns": "Rooming, patient flow, MA staffing", "reports": "Arrival-to-provider times, on-time starts"}, {"role": "Cosmetic manager", "owns": "Cosmetic schedule, pricing proposals, memberships", "reports": "Cosmetic revenue, 90-day rebooking, members"}, {"role": "Clinical research manager", "owns": "Study enrollment and study billing", "reports": "Enrollment vs plan, study revenue"}, {"role": "HR manager", "owns": "Staff hiring, onboarding, retention", "reports": "Open positions, time to fill, 90-day retention"}, {"role": "COO", "owns": "Dashboard, initiative log, provider recruiting, budget", "reports": "The full dashboard, monthly to the physician owners"}], "method": {"public": ["Google reviews: rating, star counts and every 1–3 star review with text visible on Dec 10, 2026, read from Google's public review panel without signing in. 54 reviews were coded into themes such as waiting, billing, front desk and rushed visits; a review can carry more than one theme. Owner replies were counted from the same panel. Counts are shown as n of N for all time and for the past 24 months. Reviewer names were not collected.", "Access: the online scheduler on bellairedermatology.com, medical new-patient visit type, checked Dec 10, 2026. Providers are shown by role, not name.", "Vendor capabilities are taken from ModMed and NextPatient public product pages (sources 13–16); which of them the practice licenses would need to be confirmed."], "synthetic": ["Everything not marked public data uses synthetic numbers for a practice of about 11 providers and 70 staff. They are sized from published benchmarks (sources 1–12): roughly $1.3M in collections per dermatologist, a 25–27% operating margin, 7–8% initial denials, 30–40 days in A/R and about 149 patients per dermatologist per week.", "The synthetic data shows a plausible current state only. It makes no claim about Bellaire's actual performance, and the initiatives are shown as not started.", "Targets are illustrative and would be set with the physician owners in the first budget review.", "Provider names (the Doe family) are placeholders. They do not stand for Bellaire's providers, and they are unrelated to the numbered providers in the public booking data."]}, "sources": [{"text": "1. MGMA Stat: claims denied on first submission, 8% (2023 data).", "url": "https://mgma.com/mgma-stat/strategic-improvements-in-your-rcm-to-reduce-your-practices-claim-denials"}, {"text": "2. AAFP, Practice finances: adjusted collection rate 95% minimum; days in A/R 30–40 preferred.", "url": "https://www.aafp.org/practice-operations/practice-finances"}, {"text": "3. ModMed, RCM benchmarks citing MGMA: DSO under 45 days; A/R over 90 days 12–15%.", "url": "https://www.modmed.com/resources/blog/rcm-tip-11-benchmark-against-industry-standards"}, {"text": "4. MGMA Stat (Oct 2025): time-of-service collection of patient balances ~15% (2019) to ~39% (2022).", "url": "https://www.mgma.com/mgma-stat/patient-balance-collection-whats-moving-the-numbers"}, {"text": "5. JAMA Health Forum via HFMA (2025): patients repaid 46% of billed balances on average (hospital data).", "url": "https://www.hfma.org/fast-finance/decreasing-patient-repayment-rates/"}, {"text": "6. KFF Employer Health Benefits Survey 2026: average single deductible $1,955.", "url": "https://kff.org/ehbs"}, {"text": "7. Litchman & Rigel, JAAD 2020;83(2):685–686: mean 149.4 patients per dermatologist per week.", "url": "https://doi.org/10.1016/j.jaad.2020.05.048"}, {"text": "8. AMN Healthcare / Merritt Hawkins 2022 survey of physician appointment wait times: dermatology 34.5 days.", "url": "https://www.techtarget.com/patientengagement/news/366584639/Average-Patient-Appointment-Wait-Time-Is-26-Days-in-2022"}, {"text": "9. Dermatology Times, PDPA 2025 compensation survey: dermatology PA collections $500K to over $1M.", "url": "https://www.dermatologytimes.com/view/wealth-workload-and-wellness-key-findings-from-the-pdpa-2025-compensation-survey"}, {"text": "10. American Journal of Managed Care, 2014 (Press Ganey data): wait time and likelihood to recommend.", "url": "https://www.ajmc.com/journals/issue/2014/2014-vol20-n5/wait-times-patient-satisfaction-scores-and-the-perception-of-care"}, {"text": "11. FTI Consulting summary of BSM/Allergan dermatology benchmarks: ~$1.3M revenue per FTE dermatologist, 25–27% operating margin (2019 data).", "url": "https://www.fticonsulting.com/insights/articles/dermatology-looking-good"}, {"text": "12. 45 CFR 149.610: good-faith estimates for uninsured and self-pay patients; Tex. Occ. Code §101.352: estimates on request.", "url": "https://www.law.cornell.edu/cfr/text/45/149.610"}, {"text": "13. ModMed: insurance eligibility in real time or batch, up to 5 days before appointments.", "url": "https://www.modmed.com/resources/dermatology/derm-wow-insurance-eligibility-video"}, {"text": "14. ModMed Quoting Tool: itemized out-of-pocket estimates inside EMA.", "url": "https://www.modmed.com/resources/blog/embrace-price-transparency-with-the-modmed-quoting-tool"}, {"text": "15. NextPatient: booking rules by visit type and provider; bidirectional ModMed integration.", "url": "https://www.nextpatient.co/solutions/patient-self-scheduling"}, {"text": "16. NextPatient automated waitlist.", "url": "https://www.nextpatient.co/solutions/waitlist"}]}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById('data').textContent);
+const P = D.practice, T = D.targets, PEO = D.people, COS = D.cosmetic;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = (q, el = document) => el.querySelector(q);
+const NS = 'http://www.w3.org/2000/svg';
+function h(tag, attrs = {}, text) { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+function s(tag, attrs = {}, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+const fmt = {
+  usd: v => { const a = Math.abs(v), sg = v < 0 ? '−' : ''; return a >= 1e6 ? sg + '$' + (a / 1e6).toFixed(a >= 1e7 ? 1 : 2) + 'M' : a >= 1e3 ? sg + '$' + Math.round(a / 1e3) + 'K' : sg + '$' + Math.round(a); },
+  usdFull: v => '$' + Math.round(v).toLocaleString('en-US'),
+  pct: (v, d = 0) => (v * 100).toFixed(d) + '%',
+  pts: v => (Math.abs(v * 100) < 0.05 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1)) + ' pts',
+  num: v => Math.round(v).toLocaleString('en-US'),
+  one: v => (Math.round(v * 10) / 10).toFixed(1),
+  days: v => Math.round(v) + (Math.round(v) === 1 ? ' day' : ' days'),
+};
+const sum = a => a.reduce((x, y) => x + (y || 0), 0);
+const median = a => { const b = a.filter(x => x != null).slice().sort((x, y) => x - y); const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+let M = D.months.length - 1;
+const mon = () => D.labels_long[M].split(' ')[0];
+const C = {}; function colors() { C.focus = css('--focus'); C.alert = css('--alert'); C.ctx = css('--context'); C.ctxSoft = css('--context-soft'); C.ink = css('--ink'); C.line = css('--line'); C.axis = css('--axis'); }
+function chartW(el) { const w = el && el.clientWidth; if (w) return Math.max(260, w); return 520; }
+
+/* ---------------- tooltip */
+const tip = $('#tip');
+function showTip(ev, title, rows) {
+  tip.replaceChildren(h('div', { class: 't' }, title));
+  rows.forEach(r => { const d = h('div', { class: 'r' }); if (r.color) { const i = h('i'); i.style.background = r.color; d.append(i); } d.append(h('b', {}, r.value), h('span', {}, r.name || '')); tip.append(d); });
+  tip.style.display = 'block';
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+
+/* ---------------- card scaffold: takeaway title, what is plotted, chart, source + table */
+function card(el, { title, sub, src, pub, table }) {
+  el.replaceChildren(h('h3', {}, title));
+  if (sub) el.append(h('p', { class: 'sub' }, sub));
+  const c = h('div', { class: 'chart' }); el.append(c);
+  const tw = h('div', { class: 'tablewrap' }); tw.hidden = true;
+  const ft = h('div', { class: 'cardfoot' });
+  ft.append(h('span', { class: 'src' }, (pub ? 'Public data. ' : 'Illustrative data. ') + (src || '')));
+  if (table) { const btn = h('button', { class: 'tbl-toggle', type: 'button', 'aria-expanded': 'false' }, 'Show table'); btn.onclick = () => { tw.hidden = !tw.hidden; btn.setAttribute('aria-expanded', String(!tw.hidden)); btn.textContent = tw.hidden ? 'Show table' : 'Hide table'; if (!tw.hidden && !tw.firstChild) tw.append(buildTable(table)); }; ft.append(btn); }
+  el.append(tw, ft);
+  return c;
+}
+function buildTable({ head, rows, num = [], sel = -1, alert = [] }) {
+  const t = h('table', { class: 'data' }); const tr = h('tr');
+  head.forEach((x, i) => tr.append(h('th', { class: num.includes(i) ? 'n' : '', scope: 'col' }, x))); t.append(tr);
+  rows.forEach((r, ri) => { const row = h('tr', ri === sel ? { class: 'sel' } : {}); r.forEach((x, i) => { const td = h('td', { class: (num.includes(i) ? 'n' : '') + (alert.some(a => a[0] === ri && a[1] === i) ? ' alert' : '') }); if (x instanceof Node) td.append(x); else td.textContent = x; row.append(td); }); t.append(row); });
+  return t;
+}
+const wrapT = t => { const w = h('div', { class: 'tablewrap' }); w.append(t); return w; };
+function tiles(el, list) { el.replaceChildren(); list.forEach(t => { const d = h('div', { class: 'tile' }); d.append(h('div', { class: 'num' + (t.alert ? ' alert' : '') }, t.num), h('p', {}, t.text)); el.append(d); }); }
+
+/* ---------------- line chart: gray context, one focus line, direct labels, light grid, y-axis title */
+function niceTicks(lo, hi, n = 4) { const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; const st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; const a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st; const out = []; for (let v = a; v <= b + st / 2; v += st) out.push(+v.toFixed(10)); return out; }
+function lineChart(el, { labels, series, yFmt, lFmt, yMin, yMax, target, targetLabel, yTitle, notes = [] }) {
+  const W = chartW(el), H = Math.max(200, Math.round(W * 0.46)), right = Math.min(118, Math.max(84, W * 0.2)), m = { l: 46, r: right, t: notes.length ? 46 : 30, b: 26 };
+  const all = series.flatMap(x => x.values).filter(v => v != null).concat(target != null ? [target] : []);
+  let lo = yMin != null ? yMin : Math.min(...all), hi = yMax != null ? yMax : Math.max(...all);
+  const ticks = niceTicks(lo, hi); lo = yMin != null ? yMin : ticks[0]; hi = Math.max(hi, ticks[ticks.length - 1]);
+  const n = labels.length, x = i => m.l + (W - m.l - m.r) * (n === 1 ? 0.5 : i / (n - 1)), y = v => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': (yTitle || '') + ': ' + series.map(x => x.name).join(', ') });
+  if (yTitle) svg.append(s('text', { class: 'ytitle', x: 0, y: 12 }, yTitle));
+  ticks.filter(v => v >= lo && v <= hi).forEach(v => { svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.line, 'stroke-width': 1 })); svg.append(s('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, yFmt(v))); });
+  labels.forEach((l, i) => { if ((W - m.l - m.r) / n > 30 || i % 2 === (n - 1) % 2) svg.append(s('text', { x: x(i), y: H - 6, 'text-anchor': 'middle' }, l)); });
+  const ends = [];
+  if (target != null) { svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y(target), y2: y(target), stroke: C.ctx, 'stroke-width': 1.25, 'stroke-dasharray': '4 4' })); ends.push({ y: y(target), text: targetLabel || ('Target ' + yFmt(target)), cls: '' }); }
+  const ordered = series.slice().sort((a, b) => (a.focus ? 1 : 0) - (b.focus ? 1 : 0));
+  ordered.forEach(sr => {
+    const col = sr.color || (sr.focus ? C.focus : C.ctxSoft);
+    const segs = []; let cur = [];
+    sr.values.forEach((v, i) => { if (v == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push([x(i), y(v)]); }); if (cur.length) segs.push(cur);
+    segs.forEach(pts => svg.append(s('path', { d: pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '), fill: 'none', stroke: col, 'stroke-width': sr.focus ? 2.5 : 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': sr.dash ? '5 4' : null })));
+    let li = sr.values.length - 1; while (li > 0 && sr.values[li] == null) li--;
+    if (sr.focus) svg.append(s('circle', { cx: x(li), cy: y(sr.values[li]), r: 4.5, fill: col, stroke: '#fff', 'stroke-width': 2 }));
+    if (sr.label !== false) ends.push({ y: y(sr.values[li]), text: (sr.showVal === false ? '' : (lFmt || yFmt)(sr.values[li]) + ' ') + (sr.short || sr.name), cls: sr.focus ? (sr.alert ? 'lbl-alert' : 'lbl-focus') : '' });
+  });
+  ends.sort((a, b) => a.y - b.y); for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 15) ends[k].y = ends[k - 1].y + 15;
+  ends.forEach(e => svg.append(s('text', { x: W - m.r + 8, y: e.y + 4, class: e.cls }, e.text)));
+  notes.forEach(nt => { const vx = x(nt.i), vy = y(nt.v); svg.append(s('line', { x1: vx, x2: vx, y1: vy - 8, y2: 22, stroke: C.axis, 'stroke-width': 1 })); svg.append(s('text', { class: 'note', x: Math.min(vx + 4, W - m.r - 90), y: 30 }, nt.text)); });
+  const cross = s('line', { y1: m.t, y2: H - m.b, stroke: C.axis, 'stroke-width': 1, visibility: 'hidden' }); svg.append(cross);
+  const hit = s('rect', { x: m.l, y: 0, width: W - m.l - m.r, height: H - m.b, fill: 'transparent' }); svg.append(hit);
+  hit.addEventListener('pointermove', ev => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * W / r.width; const i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / ((W - m.l - m.r) / Math.max(1, n - 1))))); cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible'); showTip(ev, labels[i], series.filter(sr => sr.values[i] != null).map(sr => ({ name: sr.name, value: yFmt(sr.values[i]), color: sr.color || (sr.focus ? C.focus : C.ctx) })).concat(target != null ? [{ name: 'Target', value: yFmt(target) }] : [])); });
+  hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+  el.append(svg);
+}
+
+/* ---------------- horizontal bars: sorted, labeled at the end, no axis; color by rule only */
+function hbar(el, { rows, fmt: f, max, targets, tLabel }) {
+  const W = chartW(el), rowH = 32, lw = Math.min(W < 420 ? 128 : 188, W * 0.42), m = { l: lw, r: 96, t: 2, b: 4 }, H = m.t + m.b + rows.length * rowH;
+  const mx = max || Math.max(...rows.map(r => Math.max(r.value, r.target || 0))) * 1.02;
+  const x = v => m.l + (W - m.l - m.r) * Math.min(v, mx) / mx;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  rows.forEach((r, i) => {
+    const yy = m.t + i * rowH, bh = 14, cy = yy + (rowH - bh) / 2, w = Math.max(2, x(r.value) - m.l);
+    const col = r.alert ? C.alert : r.focus ? C.focus : C.ctxSoft;
+    svg.append(s('text', { x: m.l - 10, y: yy + rowH / 2 + 4, 'text-anchor': 'end', class: r.alert ? 'lbl-alert' : r.focus ? 'lbl-focus' : '' }, r.label));
+    const g = s('g', { tabindex: 0, role: 'img', 'aria-label': r.label + ': ' + (r.text || f(r.value)) });
+    g.append(s('rect', { x: 0, y: yy, width: W, height: rowH, fill: 'transparent' }));
+    if (r.value > 0) g.append(s('rect', { x: m.l, y: cy, width: w, height: bh, rx: 4, fill: col }));
+    if (r.target != null) g.append(s('line', { x1: x(r.target), x2: x(r.target), y1: cy - 4, y2: cy + bh + 4, stroke: C.ink, 'stroke-width': 2 }));
+    g.append(s('text', { class: 'val', x: Math.max(x(r.value), r.target != null ? x(r.target) : 0) + 8, y: yy + rowH / 2 + 4 }, r.text || f(r.value)));
+    g.addEventListener('pointermove', ev => showTip(ev, r.label, [{ value: r.text || f(r.value), name: r.note || (r.target != null ? 'target ' + f(r.target) : ''), color: col }]));
+    g.addEventListener('pointerleave', hideTip);
+    svg.append(g);
+  });
+  el.append(svg);
+  if (tLabel) el.append(h('p', { class: 'small', style: 'margin:6px 0 0' }, tLabel));
+}
+
+/* ---------------- two-part horizontal bars (focus part on the baseline) */
+function splitBar(el, { rows, fmt: f, aName, bName }) {
+  const W = chartW(el), rowH = 32, m = { l: 70, r: 160, t: 22, b: 4 }, H = m.t + m.b + rows.length * rowH;
+  const mx = Math.max(...rows.map(r => r.a + r.b)); const x = v => (W - m.l - m.r) * v / mx;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  svg.append(s('text', { x: m.l, y: 12, class: 'lbl-focus' }, aName)); svg.append(s('text', { x: m.l + Math.max(x(rows[0].a) + 10, 70), y: 12 }, bName));
+  rows.forEach((r, i) => {
+    const yy = m.t + i * rowH, bh = 14, cy = yy + (rowH - bh) / 2;
+    svg.append(s('text', { x: m.l - 10, y: yy + rowH / 2 + 4, 'text-anchor': 'end' }, r.label));
+    const g = s('g', { tabindex: 0, role: 'img', 'aria-label': r.label + ': ' + aName + ' ' + f(r.a) + ', ' + bName + ' ' + f(r.b) });
+    g.append(s('rect', { x: 0, y: yy, width: W, height: rowH, fill: 'transparent' }));
+    g.append(s('rect', { x: m.l, y: cy, width: Math.max(1, x(r.a)), height: bh, fill: C.focus }));
+    g.append(s('rect', { x: m.l + x(r.a) + 2, y: cy, width: Math.max(1, x(r.b) - 2), height: bh, fill: C.ctxSoft }));
+    g.append(s('text', { class: 'val', x: m.l + x(r.a + r.b) + 8, y: yy + rowH / 2 + 4 }, fmt.pct(r.a / (r.a + r.b)) + ' patient · ' + f(r.a + r.b)));
+    g.addEventListener('pointermove', ev => showTip(ev, r.label + ' days', [{ name: aName, value: f(r.a), color: C.focus }, { name: bName, value: f(r.b), color: C.ctx }]));
+    g.addEventListener('pointerleave', hideTip);
+    svg.append(g);
+  });
+  el.append(svg);
+}
+
+/* ---------------- grouped columns with direct labels (two groups at most) */
+function columns(el, { cats, series, fmt: f, yTitle }) {
+  const W = chartW(el), H = Math.max(200, Math.round(W * 0.44)), m = { l: 8, r: 8, t: 34, b: 26 };
+  const mx = Math.max(...series.flatMap(x => x.values)) * 1.15, y = v => m.t + (H - m.t - m.b) * (1 - v / mx), band = (W - m.l - m.r) / cats.length;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  if (yTitle) svg.append(s('text', { class: 'ytitle', x: 0, y: 12 }, yTitle));
+  svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: C.axis }));
+  const bw = Math.min(28, (band * 0.76 - 3 * (series.length - 1)) / series.length);
+  cats.forEach((c, i) => {
+    svg.append(s('text', { x: m.l + band * (i + 0.5), y: H - 6, 'text-anchor': 'middle' }, c));
+    const g = s('g', { tabindex: 0, role: 'img', 'aria-label': c + ': ' + series.map(sr => sr.name + ' ' + f(sr.values[i])).join(', ') }); g.append(s('rect', { x: m.l + band * i, y: m.t, width: band, height: H - m.t - m.b, fill: 'transparent' }));
+    series.forEach((sr, si) => { const v = sr.values[i]; const x0 = m.l + band * (i + 0.5) - (series.length * bw + 3 * (series.length - 1)) / 2 + si * (bw + 3); const col = sr.focus ? C.focus : C.ctxSoft; if (v > 0) g.append(s('rect', { x: x0, y: y(v), width: bw, height: y(0) - y(v), fill: col })); if (band > 54) g.append(s('text', { x: x0 + bw / 2, y: y(v) - 5, 'text-anchor': 'middle', class: sr.focus ? 'lbl-focus' : '' }, f(v))); });
+    g.addEventListener('pointermove', ev => showTip(ev, c, series.map(sr => ({ name: sr.name, value: f(sr.values[i]), color: sr.focus ? C.focus : C.ctx })))); g.addEventListener('pointerleave', hideTip);
+    svg.append(g);
+  });
+  el.append(svg);
+}
+
+/* ---------------- dot strip: every provider in gray, the selected one in purple */
+function strips(el, rows) {
+  const W = chartW(el), rowH = 46, lw = Math.min(170, W * 0.36), m = { l: lw, r: 22, t: 6, b: 4 }, H = m.t + m.b + rows.length * rowH;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  rows.forEach((r, i) => {
+    const yy = m.t + i * rowH + 26, lo = Math.min(...r.all), hi = Math.max(...r.all), pad = (hi - lo) * 0.08 || 1;
+    const x = v => m.l + (W - m.l - m.r) * (v - (lo - pad)) / ((hi + pad) - (lo - pad));
+    svg.append(s('text', { x: 0, y: yy + 4 }, r.label));
+    svg.append(s('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: C.line, 'stroke-width': 1 }));
+    r.all.forEach(v => svg.append(s('circle', { cx: x(v), cy: yy, r: 5, fill: C.ctxSoft })));
+    svg.append(s('text', { x: x(lo), y: yy + 17, 'text-anchor': 'middle', class: 'note' }, r.f(lo))); if (hi !== lo) svg.append(s('text', { x: x(hi), y: yy + 17, 'text-anchor': 'middle', class: 'note' }, r.f(hi)));
+    const md = median(r.all); svg.append(s('line', { x1: x(md), x2: x(md), y1: yy - 9, y2: yy + 9, stroke: C.ctx, 'stroke-width': 1.5 }));
+    const g = s('g', { tabindex: 0, role: 'img', 'aria-label': r.label + ': ' + r.f(r.me) + ', median ' + r.f(md) });
+    g.append(s('circle', { cx: x(r.me), cy: yy, r: 6.5, fill: C.focus, stroke: '#fff', 'stroke-width': 2 }));
+    const lx = x(r.me), anchor = lx > W - 80 ? 'end' : lx < m.l + 60 ? 'start' : 'middle';
+    g.append(s('text', { x: lx, y: yy - 12, 'text-anchor': anchor, class: 'lbl-focus' }, r.f(r.me)));
+    g.addEventListener('pointermove', ev => showTip(ev, r.label, [{ name: 'this provider', value: r.f(r.me), color: C.focus }, { name: 'median of ' + r.all.length, value: r.f(md) }])); g.addEventListener('pointerleave', hideTip);
+    svg.append(g);
+  });
+  el.append(svg);
+  el.append(h('p', { class: 'small', style: 'margin:6px 0 0' }, 'Each gray dot is one provider in the same role, with the lowest and highest values under the line; the short gray tick is the median.'));
+}
+
+/* ---------------- dumbbell: all-time share (gray) to past-24-month share (purple) */
+function dumbbell(el, { rows, aName, bName }) {
+  const W = chartW(el), rowH = 32, lw = Math.min(230, W * 0.44), m = { l: lw, r: 120, t: 26, b: 4 }, H = m.t + m.b + rows.length * rowH;
+  const mx = Math.max(...rows.flatMap(r => [r.a, r.b])) * 1.05, x = v => m.l + (W - m.l - m.r) * v / mx;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  svg.append(s('text', { x: m.l, y: 12 }, '● ' + aName)); svg.append(s('text', { x: m.l + 150, y: 12, class: 'lbl-focus' }, '● ' + bName));
+  rows.forEach((r, i) => {
+    const yy = m.t + i * rowH + rowH / 2;
+    svg.append(s('text', { x: m.l - 10, y: yy + 4, 'text-anchor': 'end' }, r.label));
+    const g = s('g', { tabindex: 0, role: 'img', 'aria-label': r.label + ': ' + r.at + ' all time, ' + r.bt + ' past 24 months' });
+    g.append(s('rect', { x: 0, y: yy - rowH / 2, width: W, height: rowH, fill: 'transparent' }));
+    g.append(s('line', { x1: x(r.a), x2: x(r.b), y1: yy, y2: yy, stroke: C.ctxSoft, 'stroke-width': 3 }));
+    g.append(s('circle', { cx: x(r.a), cy: yy, r: 5.5, fill: C.ctx }));
+    g.append(s('circle', { cx: x(r.b), cy: yy, r: 6, fill: C.focus, stroke: '#fff', 'stroke-width': 1.5 }));
+    g.append(s('text', { class: 'val', x: x(Math.max(r.a, r.b)) + 12, y: yy + 4 }, r.bt));
+    g.addEventListener('pointermove', ev => showTip(ev, r.label, [{ name: aName, value: r.at, color: C.ctx }, { name: bName, value: r.bt, color: C.focus }])); g.addEventListener('pointerleave', hideTip);
+    svg.append(g);
+  });
+  el.append(svg);
+}
+
+/* ---------------- sparkline for the scorecard */
+function spark(values, alert) {
+  const W = 96, H = 26, v = values.filter(x => x != null), lo = Math.min(...v), hi = Math.max(...v), n = values.length;
+  const x = i => 3 + (W - 6) * i / (n - 1), y = val => 3 + (H - 6) * (1 - (val - lo) / ((hi - lo) || 1));
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'spark', 'aria-hidden': 'true' });
+  svg.append(s('path', { d: values.map((val, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(val).toFixed(1)).join(' '), fill: 'none', stroke: C.ctx, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
+  svg.append(s('circle', { cx: x(n - 1), cy: y(values[n - 1]), r: 3, fill: alert ? C.alert : C.ink }));
+  return svg;
+}
+
+/* ================================================================ MEASURES */
+const sl = a => a.slice(0, M + 1);
+const phys = () => D.providers.filter(p => p.role === 'Physician');
+const apps = () => D.providers.filter(p => p.role === 'PA/NP');
+const R = D.reviews, FB = D.feedback;
+function statusOf(v, tgt, higherBetter, tol = 0.05) { if (tgt == null) return 'none'; const gap = higherBetter ? (v - tgt) / Math.abs(tgt) : (tgt - v) / Math.abs(tgt); return gap >= 0 ? 'ok' : gap >= -tol ? 'watch' : 'act'; }
+const STATUS_TXT = { ok: 'On target', watch: 'Near target', act: 'Off target', none: 'No target' };
+const stat = st => h('span', { class: 'status ' + st }, (st === 'act' ? '▲ ' : '') + STATUS_TXT[st]);
+const noShow = () => sum(D.providers.map(p => p.no_show * (p.visits_m[M] || 0))) / sum(D.providers.map(p => p.visits_m[M] || 0));
+const physTNA = () => Math.round(median(phys().map(p => p.third_next_available_days)));
+const cosBudget = i => D.practice.budget_cos[i];
+function measures() {
+  const i = M, pv = Math.max(0, M - 1);
+  const ratio = k => sl(P.margin).map((m, j) => m / P.collections[j]);
+  return [
+    { area: 'Finance', name: 'Net collections', owner: 'COO', view: 'finance', v: P.collections[i], prev: P.collections[pv], t: P.budget[i], tTxt: fmt.usd(P.budget[i]) + ' budget', f: fmt.usd, hb: true, tol: 0.02, series: sl(P.collections), chg: 'rel' },
+    { area: 'Finance', name: 'Operating margin', owner: 'COO', view: 'finance', v: P.margin[i] / P.collections[i], prev: P.margin[pv] / P.collections[pv], t: T.margin, f: v => fmt.pct(v, 1), hb: true, series: ratio(), chg: 'pts' },
+    { area: 'Finance', name: 'Cash on hand, months of expense', owner: 'COO', view: 'finance', v: P.cash_end[i] / P.total_expenses[i], prev: P.cash_end[pv] / P.total_expenses[pv], t: T.cash_months, f: v => v.toFixed(1), hb: true, series: sl(P.cash_end).map((c, j) => c / P.total_expenses[j]), chg: 'abs' },
+    { area: 'Finance', name: 'Staff cost, % of collections', owner: 'HR manager', view: 'people', v: PEO.labor_cost_pct[i], prev: PEO.labor_cost_pct[pv], t: T.labor_cost_pct, f: v => fmt.pct(v, 1), hb: false, series: sl(PEO.labor_cost_pct), chg: 'pts' },
+    { area: 'Revenue cycle', name: 'Days in A/R', owner: 'Billing manager', view: 'billing', v: P.ar_days[i], prev: P.ar_days[pv], t: T.ar_days, f: v => v.toFixed(0), hb: false, series: sl(P.ar_days), chg: 'abs' },
+    { area: 'Revenue cycle', name: 'Net collection rate', owner: 'Billing manager', view: 'billing', v: P.net_collection_rate[i], prev: P.net_collection_rate[pv], t: T.net_collection_rate, f: v => fmt.pct(v, 1), hb: true, tol: 0.02, series: sl(P.net_collection_rate), chg: 'pts' },
+    { area: 'Revenue cycle', name: 'Claims denied on first submission', owner: 'Billing manager', view: 'billing', v: P.denial_rate[i], prev: P.denial_rate[pv], t: T.denial_rate, f: v => fmt.pct(v, 1), hb: false, series: sl(P.denial_rate), chg: 'pts' },
+    { area: 'Revenue cycle', name: 'Insurance verified 48+ hours ahead', owner: 'Billing manager', view: 'billing', v: P.elig_verified_48h[i], prev: P.elig_verified_48h[pv], t: T.elig_verified, f: v => fmt.pct(v), hb: true, series: sl(P.elig_verified_48h), chg: 'pts' },
+    { area: 'Revenue cycle', name: 'Patient balance collected at the visit', owner: 'Front desk manager', view: 'billing', v: P.pos_collection_rate[i], prev: P.pos_collection_rate[pv], t: T.pos_collection_rate, f: v => fmt.pct(v), hb: true, series: sl(P.pos_collection_rate), chg: 'pts' },
+    { area: 'Access and productivity', name: 'Patient visits', owner: 'Medical director', view: 'providers', v: P.visits[i], prev: P.visits[pv], t: null, f: fmt.num, hb: true, series: sl(P.visits), chg: 'rel' },
+    { area: 'Access and productivity', name: 'Physician third-next-available, median days', owner: 'Medical director', view: 'scheduling', v: physTNA(), prev: null, t: T.tna_physician_days, f: v => String(Math.round(v)), hb: false, series: null },
+    { area: 'Access and productivity', name: 'No-show rate', owner: 'Front desk manager', view: 'scheduling', v: noShow(), prev: null, t: T.no_show, f: v => fmt.pct(v, 1), hb: false, series: null },
+    { area: 'Cosmetic', name: 'Cosmetic revenue', owner: 'Cosmetic manager', view: 'cosmetic', v: P.by_line['Cosmetic'][i], prev: P.by_line['Cosmetic'][pv], t: cosBudget(i), tTxt: fmt.usd(cosBudget(i)) + ' budget', f: fmt.usd, hb: true, tol: 0.03, series: sl(P.by_line['Cosmetic']), chg: 'rel' },
+    { area: 'Cosmetic', name: 'Cosmetic patients rebooking within 90 days', owner: 'Cosmetic manager', view: 'cosmetic', v: COS.rebook_90d[i], prev: COS.rebook_90d[pv], t: T.rebook_90d, f: v => fmt.pct(v), hb: true, series: sl(COS.rebook_90d), chg: 'pts' },
+    { area: 'Recruiting', name: 'Open staff positions over 30 days', owner: 'HR manager', view: 'people', v: sum(PEO.open_positions.filter(p => p.days_open > PEO.time_to_fill_target).map(p => p.count)), prev: null, t: 0, tTxt: 'none', f: v => String(v), hb: false, series: null, abs: 'watch' },
+    { area: 'Recruiting', name: 'Provider searches with no next step', owner: 'COO', view: 'people', v: PEO.searches.filter(x => x.stalled).length, prev: null, t: 0, tTxt: 'none', f: v => String(v), hb: false, series: null, abs: true },
+    { area: 'Patient satisfaction', name: 'Google rating', owner: 'Patient experience lead', view: 'patients', v: R.rating, prev: null, t: T.rating, f: v => v.toFixed(1), hb: true, series: null, pub: true },
+    { area: 'Patient satisfaction', name: '1–3 star reviews with an owner reply, past 24 months', owner: 'Patient experience lead', view: 'patients', v: FB.replied_rec / FB.n_rec, prev: null, t: 1, f: v => fmt.pct(v), hb: true, series: null, pub: true },
+    { area: 'Initiatives', name: 'Initiatives started', owner: 'COO', view: 'initiatives', v: D.initiatives.filter(x => x.status !== 'Not started').length, prev: null, t: null, tTxt: D.initiatives.length + ' planned', f: v => String(v), hb: true, series: null },
+  ].map(x => { x.st = x.abs ? (x.v > 0 ? (x.abs === 'watch' ? 'watch' : 'act') : 'ok') : statusOf(x.v, x.t, x.hb, x.tol); x.gap = x.t == null || x.abs ? (x.v > 0 && x.abs ? 0.5 : 0) : Math.abs(x.v - x.t) / Math.abs(x.t); return x; });
+}
+function change(x) {
+  if (x.prev == null) return '';
+  const d = x.v - x.prev; if (x.chg === 'rel') { const r = d / x.prev; return (r >= 0 ? '+' : '−') + Math.abs(r * 100).toFixed(1) + '%'; }
+  if (x.chg === 'pts') return fmt.pts(d);
+  return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1);
+}
+const VIEW_NAME = { finance: 'Finance', billing: 'Billing', scheduling: 'Scheduling', providers: 'Providers', cosmetic: 'Cosmetic', people: 'People', patients: 'Patients', initiatives: 'Initiatives' };
+
+/* ================================================================ SUMMARY */
+function renderSummary() {
+  const ms = measures(), act = ms.filter(x => x.st === 'act').sort((a, b) => b.gap - a.gap);
+  $('#sum-title').textContent = 'Summary, ' + D.labels_long[M];
+  $('#attn-title').textContent = act.length + ' of ' + ms.filter(x => x.t != null).length + ' measures with a target are off target in ' + mon();
+  const ol = $('#attn'); ol.replaceChildren();
+  act.forEach(x => {
+    const li = h('li'); const tg = x.abs ? 'should be zero' : 'target ' + (x.tTxt || x.f(x.t));
+    li.append(h('span', { class: 'what' }, x.name + ': ' + x.f(x.v) + ' (' + tg + ')'), h('span', { class: 'who' }, 'Owner: ' + x.owner + (x.pub ? ' · Public data' : '')));
+    const b = h('button', { class: 'go', type: 'button' }, 'Open ' + VIEW_NAME[x.view] + ' ›'); b.onclick = () => switchView(x.view); li.append(b); ol.append(li);
+  });
+  const t = h('table', { class: 'data', id: 'scorecard' }); const hr = h('tr');
+  [['Measure', ''], ['Owner', ''], [mon(), 'n'], ['Target', 'n'], ['vs last month', 'n'], ['Past 12 months', ''], ['Status', '']].forEach(([x, c]) => hr.append(h('th', { class: c, scope: 'col' }, x))); t.append(hr);
+  let area = '';
+  ms.forEach(x => {
+    if (x.area !== area) { area = x.area; const g = h('tr', { class: 'group' }); g.append(h('td', { colspan: 7 }, area)); t.append(g); }
+    const r = h('tr'); const nm = h('td'); nm.append(document.createTextNode(x.name)); if (x.pub) nm.append(h('span', { class: 'muted' }, ' · public'));
+    const sp = h('td'); if (x.series) sp.append(spark(x.series, x.st === 'act'));
+    r.append(nm, h('td', { class: 'muted' }, x.owner), h('td', { class: 'n' + (x.st === 'act' ? ' alert' : '') }, x.f(x.v)), h('td', { class: 'n muted' }, x.tTxt || (x.t == null ? '—' : x.f(x.t))), h('td', { class: 'n muted' }, change(x) || '—'), sp);
+    const stc = h('td'); stc.append(stat(x.st)); r.append(stc); t.append(r);
+  });
+  $('#scorecard').replaceWith(t);
+}
+
+/* ================================================================ FINANCE */
+function renderFinance() {
+  const i = M, Ls = sl(D.labels), coll = P.collections[i], bud = P.budget[i], ytdA = sum(sl(P.collections)), ytdB = sum(sl(P.budget));
+  const mg = P.margin[i] / P.collections[i], cm = P.cash_end[i] / P.total_expenses[i];
+  tiles($('#fin-tiles'), [
+    { num: fmt.usd(coll), text: 'net collections in ' + mon() + ', ' + fmt.pct(Math.abs(coll / bud - 1), 1) + (coll < bud ? ' below' : ' above') + ' the ' + fmt.usd(bud) + ' budget', alert: coll / bud - 1 < -0.02 },
+    { num: fmt.pct(mg, 1), text: 'operating margin before owner distributions, target ' + fmt.pct(T.margin) },
+    { num: cm.toFixed(1) + ' months', text: 'of operating expense in cash at month end, target ' + T.cash_months.toFixed(1) },
+  ]);
+  let c = card($('[data-chart=coll]'), { title: 'Collections are ' + fmt.pct(Math.abs(ytdA / ytdB - 1), 1) + (ytdA < ytdB ? ' below' : ' above') + ' budget over the past ' + (M + 1) + ' months', sub: 'Net collections by month against the monthly budget.', src: 'Budget is the plan; it would come from the annual budget file.', table: { head: ['Month', 'Collections', 'Budget', 'Variance'], rows: Ls.map((l, j) => [l, fmt.usdFull(P.collections[j]), fmt.usdFull(P.budget[j]), fmt.pct(P.collections[j] / P.budget[j] - 1, 1)]), num: [1, 2, 3] } });
+  lineChart(c, { labels: Ls, yTitle: 'Net collections', series: [{ name: 'Budget', short: 'budget', values: sl(P.budget), dash: true, color: C.ctx }, { name: 'Collections', short: 'actual', values: sl(P.collections), focus: true }], yFmt: fmt.usd, notes: M >= 1 ? [{ i: 1, v: P.collections[1], text: 'Deductibles reset' }] : [] });
+  const mgs = sl(P.margin).map((m, j) => m / P.collections[j]);
+  c = card($('[data-chart=margin]'), { title: 'Operating margin was ' + fmt.pct(mg, 1) + ' in ' + mon() + '; ' + mgs.filter(v => v < T.margin).length + ' of ' + mgs.length + ' months fell below the ' + fmt.pct(T.margin) + ' target', sub: 'Collections minus operating expenses, before owner distributions, as a share of collections.', table: { head: ['Month', 'Margin'], rows: Ls.map((l, j) => [l, fmt.pct(mgs[j], 1)]), num: [1] } });
+  lineChart(c, { labels: Ls, yTitle: 'Operating margin', series: [{ name: 'Operating margin', short: 'margin', values: mgs, focus: true }], yFmt: v => fmt.pct(v), lFmt: v => fmt.pct(v, 1), yMin: 0.1, yMax: 0.35, target: T.margin });
+  const ttm = sum(sl(P.collections).slice(-12)); const ex = Object.entries(P.expenses).map(([k, v]) => ({ k, r: sum(sl(v).slice(-12)) / ttm, t: P.expense_targets[k] })).sort((a, b) => b.r - a.r);
+  const SHORT = { 'Staff (non-provider)': 'staff', 'Provider compensation': 'provider pay', 'Occupancy': 'occupancy', 'Supplies & product': 'supplies', 'Other operating': 'other operating' };
+  const over = ex.filter(e => e.r > e.t + 0.002), andJoin = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+  c = card($('[data-chart=expense]'), { title: over.length ? andJoin(over.map(e => SHORT[e.k] || e.k)).replace(/^./, m => m.toUpperCase()) + ' cost' + (over.length > 1 ? 's run' : ' runs') + ' above target' : 'Every expense line is at or under target', sub: 'Each expense line as a share of collections over the months shown. The black tick is the target; orange bars are over it.', table: { head: ['Expense', 'Share of collections', 'Target'], rows: ex.map(e => [e.k, fmt.pct(e.r, 1), fmt.pct(e.t, 1)]), num: [1, 2] } });
+  hbar(c, { rows: ex.map(e => ({ label: e.k, value: e.r, target: e.t, alert: e.r > e.t + 0.002 })), fmt: v => fmt.pct(v, 1) });
+  const cms = sl(P.cash_end).map((v, j) => v / P.total_expenses[j]);
+  c = card($('[data-chart=cash]'), { title: 'Cash covers ' + cm.toFixed(1) + ' months of operating expense, above the ' + T.cash_months.toFixed(1) + '-month floor', sub: 'Month-end cash divided by that month\'s operating expense.', table: { head: ['Month', 'Cash', 'Months of expense'], rows: Ls.map((l, j) => [l, fmt.usdFull(P.cash_end[j]), cms[j].toFixed(2)]), num: [1, 2] } });
+  lineChart(c, { labels: Ls, yTitle: 'Months of operating expense', series: [{ name: 'Cash cover', short: 'months', values: cms, focus: true }], yFmt: v => v.toFixed(1), yMin: 0, yMax: 3, target: T.cash_months, targetLabel: 'Floor ' + T.cash_months.toFixed(1) });
+  const lines = Object.keys(P.by_line), k3 = Math.max(0, M - 2), p3 = Math.max(0, M - 5);
+  const rows = lines.map(k => { const v = P.by_line[k], tot = sum(sl(v)), last3 = sum(v.slice(k3, M + 1)), prev3 = sum(v.slice(p3, k3)); return { k, tot, share: tot / sum(sl(P.collections)), chg: prev3 ? last3 / prev3 - 1 : null, series: sl(v) }; }).sort((a, b) => b.tot - a.tot);
+  const fastest = rows.filter(r => r.chg != null && r.share >= 0.05).sort((a, b) => b.chg - a.chg)[0];
+  c = card($('[data-chart=lines]'), { title: 'Medical brings in ' + fmt.pct(rows[0].share) + ' of collections; ' + fastest.k.toLowerCase() + ' grew fastest over the last three months, ' + (fastest.chg >= 0 ? 'up ' : 'down ') + fmt.pct(Math.abs(fastest.chg), 1), sub: 'Collections by service line for the months shown. Change compares the last three months with the three before.' });
+  const tb = buildTable({ head: ['Service line', 'Collections', 'Share', 'Last 3 months vs prior 3', 'Monthly trend'], rows: rows.map(r => [r.k, fmt.usdFull(r.tot), fmt.pct(r.share), r.chg == null ? '—' : (r.chg >= 0 ? '+' : '−') + Math.abs(r.chg * 100).toFixed(1) + '%', spark(r.series, false)]), num: [1, 2, 3] });
+  c.append(wrapT(tb));
+}
+
+/* ================================================================ BILLING */
+function renderBilling() {
+  const i = M, Ls = sl(D.labels);
+  const dd = P.denials_detail.slice().sort((a, b) => b.claims - a.claims), dn = sum(dd.map(d => d.claims)), dUsd = sum(dd.map(d => d.dollars));
+  tiles($('#bill-tiles'), [
+    { num: P.ar_days[i].toFixed(0) + ' days', text: 'in accounts receivable, target ' + T.ar_days, alert: P.ar_days[i] > T.ar_days * 1.05 },
+    { num: fmt.pct(P.denial_rate[i], 1), text: 'of claims denied on first submission, target ' + fmt.pct(T.denial_rate), alert: P.denial_rate[i] > T.denial_rate * 1.05 },
+    { num: fmt.usd(dUsd), text: 'tied up in ' + fmt.num(dn) + ' denied claims in the latest month' },
+  ]);
+  const top = dd[0];
+  let c = card($('[data-chart=denials]'), { title: top.reason + ' errors caused ' + fmt.pct(top.claims / dn) + ' of denied claims in ' + D.labels_long[D.months.length - 1].split(' ')[0], sub: 'Denied claims by reason in the latest month, with dollars held. Orange reasons are preventable before the visit.', src: 'Latest month only; it does not change with the month selector.', table: { head: ['Reason', 'Claims', 'Dollars'], rows: dd.map(d => [d.reason, fmt.num(d.claims), fmt.usdFull(d.dollars)]), num: [1, 2] } });
+  hbar(c, { rows: dd.map(d => ({ label: d.reason, value: d.claims, text: fmt.num(d.claims) + ' · ' + fmt.usd(d.dollars), alert: /Eligibility|Prior auth/.test(d.reason) })), fmt: fmt.num });
+  const ag = P.ar_aging, old = ag[ag.length - 1];
+  c = card($('[data-chart=aging]'), { title: 'Patients owe ' + fmt.pct(old.patient / (old.patient + old.payer)) + ' of A/R older than 120 days, against ' + fmt.pct(ag[0].patient / (ag[0].patient + ag[0].payer)) + ' of new A/R', sub: 'Accounts receivable by days outstanding, split into what patients owe and what insurers owe.', src: 'Latest month.', table: { head: ['Days outstanding', 'Patient', 'Insurance'], rows: ag.map(a => [a.bucket, fmt.usdFull(a.patient), fmt.usdFull(a.payer)]), num: [1, 2] } });
+  splitBar(c, { rows: ag.map(a => ({ label: a.bucket, a: a.patient, b: a.payer })), fmt: fmt.usd, aName: 'Patient', bName: 'Insurance' });
+  const ev = P.elig_verified_48h[i];
+  c = card($('[data-chart=elig]'), { title: 'Insurance was verified 48+ hours ahead for ' + fmt.pct(ev) + ' of visits in ' + mon() + ', against a ' + fmt.pct(T.elig_verified) + ' target', sub: 'Share of scheduled visits whose eligibility check ran at least two days before the appointment.', table: { head: ['Month', 'Verified 48h+ ahead'], rows: Ls.map((l, j) => [l, fmt.pct(P.elig_verified_48h[j])]), num: [1] } });
+  lineChart(c, { labels: Ls, yTitle: 'Visits verified 48+ hours ahead', series: [{ name: 'Verified 48h+ ahead', short: 'verified', values: sl(P.elig_verified_48h), focus: true, alert: ev < T.elig_verified * 0.95 }], yFmt: v => fmt.pct(v), yMin: 0, yMax: 1, target: T.elig_verified });
+  const pos = P.pos_collection_rate[i];
+  c = card($('[data-chart=pos]'), { title: fmt.pct(pos) + ' of what patients owed was collected at the visit in ' + mon() + ', against a ' + fmt.pct(T.pos_collection_rate) + ' target', sub: 'Patient balance collected at check-in or check-out, as a share of the patient balance for those visits.', table: { head: ['Month', 'Collected at visit', 'Patient share of collections'], rows: Ls.map((l, j) => [l, fmt.pct(P.pos_collection_rate[j]), fmt.pct(P.patient_resp_share[j])]), num: [1, 2] } });
+  lineChart(c, { labels: Ls, yTitle: 'Patient balance collected at the visit', series: [{ name: 'Collected at visit', short: 'collected', values: sl(P.pos_collection_rate), focus: true, alert: pos < T.pos_collection_rate * 0.95 }], yFmt: v => fmt.pct(v), yMin: 0, yMax: 1, target: T.pos_collection_rate, notes: M >= 1 ? [{ i: 1, v: P.pos_collection_rate[1], text: 'Deductibles reset' }] : [] });
+  const ar = P.ar_days[i];
+  c = card($('[data-chart=ardays]'), { title: 'Days in A/R were ' + ar.toFixed(0) + ' in ' + mon() + ', ' + Math.abs(ar - T.ar_days).toFixed(0) + (ar > T.ar_days ? ' above' : ' below') + ' the ' + T.ar_days + '-day target', sub: 'Accounts receivable divided by average daily collections.', table: { head: ['Month', 'Days in A/R'], rows: Ls.map((l, j) => [l, P.ar_days[j].toFixed(1)]), num: [1] } });
+  lineChart(c, { labels: Ls, yTitle: 'Days in A/R', series: [{ name: 'Days in A/R', short: 'days', values: sl(P.ar_days), focus: true, alert: ar > T.ar_days * 1.05 }], yFmt: v => v.toFixed(0), yMin: 0, yMax: 60, target: T.ar_days, notes: M >= 1 ? [{ i: 1, v: P.ar_days[1], text: 'Deductibles reset' }] : [] });
+}
+
+/* ================================================================ SCHEDULING */
+function renderScheduling() {
+  const pr = D.providers, ph = phys(), ap = apps();
+  const slotsTot = p => sum(p.open_np_slots);
+  tiles($('#sched-tiles'), [
+    { num: physTNA() + ' days', text: 'median physician wait for the third open appointment, target ' + T.tna_physician_days, alert: physTNA() > T.tna_physician_days },
+    { num: Math.round(median(ap.map(p => p.third_next_available_days))) + ' days', text: 'median PA/NP wait for the third open appointment' },
+    { num: fmt.pct(noShow(), 1), text: 'of booked visits were no-shows in ' + mon() + ', target ' + fmt.pct(T.no_show), alert: noShow() > T.no_show * 1.05 },
+  ]);
+  const na = D.access_public.rows.slice().sort((a, b) => (b.days ?? -1) - (a.days ?? -1));
+  const longP = na.filter(r => r.role === 'Physician' && r.days != null && r.days > T.tna_physician_days), onlineP = na.filter(r => r.role === 'Physician' && r.days != null);
+  let c = card($('[data-chart=nextavail]'), { title: longP.length + ' of ' + onlineP.length + ' physicians bookable online had no new-patient opening for ' + Math.min(...longP.map(r => r.days)) + '+ days on Dec 10', sub: 'Days from Dec 10, 2026 to the next online opening for a medical new-patient visit. Orange is a physician past the ' + T.tna_physician_days + '-day target.', pub: true, src: D.access_public.caption, table: { head: ['Provider', 'Next opening'], rows: na.map(r => [r.label, r.text]), num: [1] } });
+  hbar(c, { rows: na.map(r => ({ label: r.label, value: r.days || 0, text: r.text, alert: r.role === 'Physician' && r.days > T.tna_physician_days })), fmt: fmt.days });
+  const byOpen = pr.slice().sort((a, b) => slotsTot(b) - slotsTot(a)), totAll = sum(pr.map(slotsTot)), lead = byOpen[0];
+  c = card($('[data-chart=slots]'), { title: lead.label + ' holds ' + slotsTot(lead) + ' of the ' + totAll + ' open new-patient slots in the next four weeks', sub: 'Open new-patient slots by week starting. Darker cells have more room: book new patients there first.', src: 'Refreshed daily from the schedule.' });
+  const mxs = Math.max(...pr.flatMap(p => p.open_np_slots));
+  const t = h('table', { class: 'data heat' }); const hr = h('tr'); ['Provider'].concat(D.next_weeks, ['Total']).forEach((x, k) => hr.append(h('th', { class: k ? 'n' : '', scope: 'col' }, x))); t.append(hr);
+  byOpen.forEach(p => { const r = h('tr'); r.append(h('td', {}, p.label)); p.open_np_slots.forEach(v => { const td = h('td', { class: 'n' }, String(v)); const a = v / mxs; td.style.background = `rgba(110,68,255,${(a * 0.42).toFixed(3)})`; r.append(td); }); r.append(h('td', { class: 'n', style: 'font-weight:500' }, String(slotsTot(p)))); t.append(r); });
+  c.append(wrapT(t)); c.append(h('p', { class: 'small', style: 'margin:8px 0 0' }, 'Shading runs from white (no open slots) to purple (' + mxs + ' open slots in a week).'));
+  const tn = pr.slice().sort((a, b) => b.third_next_available_days - a.third_next_available_days), over = ph.filter(p => p.third_next_available_days > T.tna_physician_days);
+  c = card($('[data-chart=tna]'), { title: over.length + ' of ' + ph.length + ' physicians are past the ' + T.tna_physician_days + '-day target for third-next-available', sub: 'Days until the third open appointment, the standard measure of access. The black tick is the physician target.', table: { head: ['Provider', 'Days'], rows: tn.map(p => [p.label, String(p.third_next_available_days)]), num: [1] } });
+  hbar(c, { rows: tn.map(p => ({ label: p.label, value: p.third_next_available_days, text: fmt.days(p.third_next_available_days), target: p.role === 'Physician' ? T.tna_physician_days : null, alert: p.role === 'Physician' && p.third_next_available_days > T.tna_physician_days })), fmt: fmt.days });
+  const w45 = k => sum(D.wait_dist[k].slice(3));
+  c = card($('[data-chart=waitdist]'), { title: fmt.pct(w45('Physician')) + ' of physician visits wait 45 minutes or more to see the provider, against ' + fmt.pct(w45('PA/NP')) + ' of PA/NP visits', sub: 'Share of visits by minutes from check-in until the provider enters the room.', table: { head: ['Minutes', 'Physician', 'PA/NP'], rows: D.wait_bins.map((b, k) => [b, fmt.pct(D.wait_dist['Physician'][k]), fmt.pct(D.wait_dist['PA/NP'][k])]), num: [1, 2] } });
+  c.append(h('p', { class: 'small', style: 'margin:0 0 6px' }, 'Purple: physician visits. Gray: PA/NP visits.'));
+  columns(c, { cats: D.wait_bins, yTitle: 'Share of visits, by minutes waited', series: [{ name: 'Physician visits', values: D.wait_dist['Physician'], focus: true }, { name: 'PA/NP visits', values: D.wait_dist['PA/NP'] }], fmt: v => fmt.pct(v) });
+  const rt = ph.slice().sort((a, b) => b.returning_routine_share - a.returning_routine_share), avg = median(ph.map(p => p.returning_routine_share));
+  c = card($('[data-chart=routine]'), { title: 'About ' + fmt.pct(avg) + ' of physician slots go to stable return visits a PA or NP could see', sub: 'Share of each physician\'s booked slots used by stable return visits, from a two-week template audit. This is the capacity a care-team template frees for new patients.', table: { head: ['Physician', 'Share of slots'], rows: rt.map(p => [p.label, fmt.pct(p.returning_routine_share)]), num: [1] } });
+  hbar(c, { rows: rt.map(p => ({ label: p.label, value: p.returning_routine_share })), fmt: v => fmt.pct(v), max: 0.7 });
+}
+
+/* ================================================================ PROVIDERS */
+let SEL = (D.providers.find(p => p.start) || D.providers[0]).id;
+function renderProviders() {
+  const pr = D.providers, me = pr.find(p => p.id === SEL), peers = pr.filter(p => p.role === me.role), Ls = sl(D.labels);
+  const vpd = me.visits_per_day_m[M], peerMed = median(peers.filter(p => p.id !== me.id).map(p => p.visits_per_day_m[M]));
+  tiles($('#prov-tiles'), [
+    { num: vpd == null ? '—' : fmt.one(vpd), text: 'visits per clinic day in ' + mon() + (me.ramp_plan && me.ramp_plan[M] ? ', ramp plan ' + me.ramp_plan[M] : ', ' + me.role + ' median ' + fmt.one(peerMed)), alert: me.ramp_plan && vpd != null && vpd < me.ramp_plan[M] * 0.95 },
+    { num: fmt.usd(me.collections_per_visit), text: 'collected per visit, ' + me.role + ' median ' + fmt.usd(median(peers.map(p => p.collections_per_visit))) },
+    { num: fmt.days(me.third_next_available_days), text: 'to the third open appointment' + (me.role === 'Physician' ? ', target ' + T.tna_physician_days : ''), alert: me.role === 'Physician' && me.third_next_available_days > T.tna_physician_days },
+    { num: String(sum(me.open_np_slots)), text: 'open new-patient slots in the next four weeks' },
+  ]);
+  const series = peers.filter(p => p.id !== me.id).map(p => ({ name: p.label, values: sl(p.visits_per_day_m), label: false }));
+  if (me.ramp_plan) series.push({ name: 'Ramp plan', short: 'ramp plan', values: sl(me.ramp_plan), dash: true, color: C.ctx });
+  series.push({ name: me.label, short: me.label, values: sl(me.visits_per_day_m), focus: true });
+  let title;
+  if (vpd == null) title = me.label + ' had not started by ' + D.labels_long[M];
+  else if (me.ramp_plan && me.ramp_plan[M]) { const g = vpd - me.ramp_plan[M]; title = me.label + ' saw ' + fmt.one(vpd) + ' patients per clinic day in ' + mon() + ', ' + fmt.one(Math.abs(g)) + (g < 0 ? ' below' : ' above') + ' the ramp plan'; }
+  else title = me.label + ' saw ' + fmt.one(vpd) + ' patients per clinic day in ' + mon() + ', against a ' + me.role + ' median of ' + fmt.one(peerMed);
+  let c = card($('[data-chart=pvol]'), { title, sub: 'Visits per clinic day by month. Purple is ' + me.label + (me.ramp_plan ? '; the dashed line is the ramp plan agreed at hire' : '') + '; gray lines are other ' + me.role + ' providers.', table: { head: ['Month', me.label].concat(me.ramp_plan ? ['Ramp plan'] : []).concat([me.role + ' median']), rows: Ls.map((l, j) => [l, me.visits_per_day_m[j] == null ? '—' : fmt.one(me.visits_per_day_m[j])].concat(me.ramp_plan ? [me.ramp_plan[j] == null ? '—' : String(me.ramp_plan[j])] : []).concat([fmt.one(median(peers.map(p => p.visits_per_day_m[j]).filter(v => v != null)))])), num: [1, 2, 3] } });
+  lineChart(c, { labels: Ls, yTitle: 'Visits per clinic day', series, yFmt: v => fmt.one(v), yMin: 0, notes: me.start && M >= 6 ? [{ i: 6, v: me.visits_per_day_m[6], text: 'Started ' + me.start }] : [] });
+  const pick = (f) => ({ all: peers.map(f), me: f(me) });
+  const rows = [
+    { label: 'Visits per clinic day', ...pick(p => p.visits_per_day), f: v => fmt.one(v) },
+    { label: 'Collected per visit', ...pick(p => p.collections_per_visit), f: fmt.usd },
+    { label: 'Template filled', ...pick(p => p.template_fill), f: v => fmt.pct(v) },
+    { label: 'New-patient share', ...pick(p => p.new_patient_share), f: v => fmt.pct(v) },
+    { label: 'No-show rate', ...pick(p => p.no_show), f: v => fmt.pct(v, 1) },
+    { label: 'Median minutes to provider', ...pick(p => p.arrival_to_provider_median_min), f: v => Math.round(v) + ' min' },
+  ];
+  c = card($('[data-chart=ppeers]'), { title: 'How ' + me.label + ' compares with ' + (peers.length - 1) + ' other ' + me.role + (peers.length > 2 ? ' providers' : ' provider'), sub: 'Latest quarter. Purple is ' + me.label + '.', table: { head: ['Measure', me.label, me.role + ' median'], rows: rows.map(r => [r.label, r.f(r.me), r.f(median(r.all))]), num: [1, 2] } });
+  if (peers.length > 1) strips(c, rows); else c.append(h('p', { class: 'small' }, 'There is only one provider in this role, so there is no peer comparison. Use the table below against the whole practice.'));
+  c = card($('[data-chart=ptable]'), { title: 'All providers, latest quarter', sub: 'The selected provider is shaded. Orange cells are past target.' });
+  c.append(wrapT(buildTable({ head: ['Provider', 'Role', 'Visits/day', 'Collections, 12 mo', 'Per visit', 'Third-next-available', 'Template filled', 'No-show', 'New-patient share'], num: [2, 3, 4, 5, 6, 7, 8], sel: pr.findIndex(p => p.id === SEL), alert: pr.flatMap((p, ri) => p.role === 'Physician' && p.third_next_available_days > T.tna_physician_days ? [[ri, 5]] : []),
+    rows: pr.map(p => [p.label + (p.start ? ' (started ' + p.start.split(' ')[0] + ')' : ''), p.role, fmt.one(p.visits_per_day), fmt.usd(p.collections_ttm), fmt.usd(p.collections_per_visit), fmt.days(p.third_next_available_days), fmt.pct(p.template_fill), fmt.pct(p.no_show, 1), fmt.pct(p.new_patient_share)]) })));
+}
+
+/* ================================================================ COSMETIC */
+function renderCosmetic() {
+  const i = M, Ls = sl(D.labels), cv = P.by_line['Cosmetic'], tot = sum(sl(cv));
+  tiles($('#cos-tiles'), [
+    { num: fmt.usd(cv[i]), text: 'cosmetic revenue in ' + mon() + ', budget ' + fmt.usd(cosBudget(i)), alert: cv[i] < cosBudget(i) * 0.97 },
+    { num: fmt.pct(COS.rebook_90d[i]), text: 'of cosmetic patients rebooked within 90 days, target ' + fmt.pct(T.rebook_90d), alert: COS.rebook_90d[i] < T.rebook_90d * 0.95 },
+    { num: String(COS.members[i]), text: 'active members at month end' },
+  ]);
+  let c = card($('[data-chart=cosrev]'), { title: 'Cosmetic revenue was ' + fmt.usd(cv[i]) + ' in ' + mon() + ', ' + fmt.pct(Math.abs(cv[i] / cosBudget(i) - 1), 1) + (cv[i] < cosBudget(i) ? ' below' : ' above') + ' budget', sub: 'Monthly cosmetic revenue against the monthly budget, which follows the usual spring and holiday peaks.', table: { head: ['Month', 'Revenue', 'Budget'], rows: Ls.map((l, j) => [l, fmt.usdFull(cv[j]), fmt.usdFull(cosBudget(j))]), num: [1, 2] } });
+  lineChart(c, { labels: Ls, yTitle: 'Cosmetic revenue', series: [{ name: 'Budget', short: 'budget', values: sl(P.budget_cos), dash: true, color: C.ctx }, { name: 'Cosmetic revenue', short: 'actual', values: sl(cv), focus: true }], yFmt: fmt.usd, yMin: 0 });
+  const mix = Object.entries(COS.mix_ttm).sort((a, b) => b[1] - a[1]), mt = sum(mix.map(x => x[1]));
+  c = card($('[data-chart=cosmix]'), { title: mix[0][0] + ' and ' + mix[1][0].toLowerCase() + ' bring in ' + fmt.pct((mix[0][1] + mix[1][1]) / mt) + ' of cosmetic revenue', sub: 'Cosmetic revenue by service over the past 12 months. Pricing and device-use reviews start with the largest lines.', src: 'Twelve-month total; it does not change with the month selector.', table: { head: ['Service', 'Revenue', 'Share'], rows: mix.map(([k, v]) => [k, fmt.usdFull(v), fmt.pct(v / mt)]), num: [1, 2] } });
+  hbar(c, { rows: mix.map(([k, v], j) => ({ label: k, value: v, text: fmt.usd(v) + ' · ' + fmt.pct(v / mt), focus: j < 2 })), fmt: fmt.usd });
+  const rb = COS.rebook_90d[i];
+  c = card($('[data-chart=rebook]'), { title: fmt.pct(rb) + ' of cosmetic patients rebooked within 90 days in ' + mon() + ', against a ' + fmt.pct(T.rebook_90d) + ' target', sub: 'Share of cosmetic patients seen 90 days earlier who booked again.', table: { head: ['Month', 'Rebooked within 90 days'], rows: Ls.map((l, j) => [l, fmt.pct(COS.rebook_90d[j])]), num: [1] } });
+  lineChart(c, { labels: Ls, yTitle: 'Rebooked within 90 days', series: [{ name: 'Rebooked', short: 'rebooked', values: sl(COS.rebook_90d), focus: true, alert: rb < T.rebook_90d * 0.95 }], yFmt: v => fmt.pct(v), yMin: 0, yMax: 1, target: T.rebook_90d });
+  const mb = sl(COS.members);
+  c = card($('[data-chart=members]'), { title: 'Membership grew from ' + mb[0] + ' to ' + mb[mb.length - 1] + ' over ' + mb.length + ' months', sub: 'Active cosmetic members at month end.', table: { head: ['Month', 'Members', 'Average ticket'], rows: Ls.map((l, j) => [l, String(COS.members[j]), fmt.usdFull(COS.avg_ticket[j])]), num: [1, 2] } });
+  lineChart(c, { labels: Ls, yTitle: 'Active members', series: [{ name: 'Members', short: 'members', values: mb, focus: true }], yFmt: v => fmt.num(v), yMin: 0 });
+}
+
+/* ================================================================ PEOPLE */
+function renderPeople() {
+  const i = M, Ls = sl(D.labels), lab = PEO.labor_cost_pct[i];
+  const pos = PEO.open_positions.slice().sort((a, b) => b.days_open - a.days_open), posN = sum(pos.map(p => p.count));
+  tiles($('#ppl-tiles'), [
+    { num: fmt.pct(lab, 1), text: 'staff cost as a share of collections in ' + mon() + ', target ' + fmt.pct(T.labor_cost_pct), alert: lab > T.labor_cost_pct * 1.05 },
+    { num: String(posN), text: 'open staff positions; ' + sum(pos.filter(p => p.days_open > PEO.time_to_fill_target).map(p => p.count)) + ' open longer than ' + PEO.time_to_fill_target + ' days' },
+    { num: String(PEO.searches.length), text: 'open provider searches; ' + PEO.searches.filter(x => x.stalled).length + ' with no next step scheduled', alert: PEO.searches.some(x => x.stalled) },
+  ]);
+  const to = Object.entries(PEO.turnover_ttm).sort((a, b) => b[1] - a[1]), hi = to.filter(([, v]) => v >= T.turnover_alert);
+  let c = card($('[data-chart=turnover]'), { title: hi.map(([k]) => k.split(' (')[0].split(' &')[0].toLowerCase()).join(' and ').replace(/^./, m => m.toUpperCase()) + ' lose more than ' + fmt.pct(T.turnover_alert) + ' of staff a year', sub: 'Departures over the past 12 months divided by average headcount. Orange is above ' + fmt.pct(T.turnover_alert) + '.', src: 'Twelve-month figure; it does not change with the month selector.', table: { head: ['Department', 'Staff (FTE)', 'Turnover'], rows: to.map(([k, v]) => [k, String(PEO.fte_by_dept[k]), fmt.pct(v)]), num: [1, 2] } });
+  hbar(c, { rows: to.map(([k, v]) => ({ label: k, value: v, text: fmt.pct(v) + ' of ' + PEO.fte_by_dept[k], alert: v >= T.turnover_alert, note: PEO.fte_by_dept[k] + ' FTE' })), fmt: v => fmt.pct(v) });
+  c = card($('[data-chart=labor]'), { title: 'Staff cost was ' + fmt.pct(lab, 1) + ' of collections in ' + mon() + ', ' + fmt.pts(lab - T.labor_cost_pct).replace('+', '').replace('−', '') + (lab > T.labor_cost_pct ? ' over' : ' under') + ' target', sub: 'Non-provider wages, benefits and payroll taxes as a share of collections. It rises when collections dip, as in January.', table: { head: ['Month', 'Staff cost'], rows: Ls.map((l, j) => [l, fmt.pct(PEO.labor_cost_pct[j], 1)]), num: [1] } });
+  lineChart(c, { labels: Ls, yTitle: 'Staff cost, % of collections', series: [{ name: 'Staff cost', short: 'staff cost', values: sl(PEO.labor_cost_pct), focus: true, alert: lab > T.labor_cost_pct * 1.05 }], yFmt: v => fmt.pct(v), lFmt: v => fmt.pct(v, 1), yMin: 0.2, yMax: 0.36, target: T.labor_cost_pct });
+  const late = pos.filter(p => p.days_open > PEO.time_to_fill_target);
+  c = card($('[data-chart=positions]'), { title: late.length ? late.map(p => p.role.toLowerCase()).join(' and ').replace(/^./, m => m.toUpperCase()) + (late.length > 1 ? ' roles have' : ' role has') + ' been open longer than ' + PEO.time_to_fill_target + ' days' : 'Every open position is within the ' + PEO.time_to_fill_target + '-day time-to-fill target', sub: 'Open staff positions, longest open first. Orange is past the ' + PEO.time_to_fill_target + '-day target.', src: 'As of the latest month.' });
+  const tw1 = h('div', { class: 'tablewrap' }); c.append(tw1);
+  tw1.append(buildTable({ head: ['Role', 'Department', 'Openings', 'Days open', 'Stage'], num: [2, 3], alert: pos.flatMap((p, ri) => p.days_open > PEO.time_to_fill_target ? [[ri, 3]] : []), rows: pos.map(p => [p.role, p.dept, String(p.count), String(p.days_open), p.stage]) }));
+  const st = PEO.searches.find(x => x.stalled);
+  c = card($('[data-chart=searches]'), { title: st ? 'The ' + st.role + ' search has no candidate scheduled after ' + st.days_open + ' days' : 'Both provider searches have a next step scheduled', sub: 'Candidates at each stage, and the next step. Reviewed weekly so no candidate waits on us.', src: 'As of the latest month.' });
+  const stages = Object.keys(PEO.pipeline[0].stages);
+  const tw2 = h('div', { class: 'tablewrap' }); c.append(tw2);
+  tw2.append(buildTable({ head: ['Search', 'Days open', 'Interviewed', 'Site visits', 'Offers', 'Next step'], num: [1, 2, 3, 4], alert: PEO.searches.flatMap((x, ri) => x.stalled ? [[ri, 5]] : []), rows: PEO.searches.map((x, k) => [x.role, String(x.days_open), String(PEO.pipeline[k].stages['Interviewed']), String(PEO.pipeline[k].stages['Site visit']), String(PEO.pipeline[k].stages['Offer']), x.next]) }));
+  c.append(h('p', { class: 'small', style: 'margin:8px 0 0' }, 'Sourced so far: ' + PEO.searches.map((x, k) => x.role + ' ' + PEO.pipeline[k].stages['Sourced']).join(', ') + '.'));
+}
+
+/* ================================================================ PATIENTS (public) */
+function renderPatients() {
+  tiles($('#pat-tiles'), [
+    { num: R.rating.toFixed(1), text: 'Google rating across ' + fmt.num(R.total) + ' reviews' },
+    { num: fmt.pct(R.low_share, 1), text: 'of ratings are 1–3 stars (' + R.low_total + ' of ' + fmt.num(R.total) + ')' },
+    { num: FB.replied_rec + ' of ' + FB.n_rec, text: 'written 1–3 star reviews from the past 24 months have an owner reply', alert: FB.replied_rec / FB.n_rec < 0.95 },
+  ]);
+  const rows = FB.groups.slice().sort((a, b) => b.rec - a.rec || b.all - a.all);
+  const gone = rows.filter(r => r.rec === 0 && r.all >= 3).map(r => r.short);
+  const c = card($('[data-chart=themes]'), { title: (rows[0].short + ' and ' + rows[1].short).replace(/^./, m => m.toUpperCase()) + ' lead recent 1–3 star reviews' + (gone.length ? '; complaints about ' + gone.join(' and ') + ' have stopped' : ''), sub: 'Share of written 1–3 star Google reviews that mention each theme: all time (' + FB.n_all + ' reviews) against the past 24 months (' + FB.n_rec + '). A review can mention several themes.', pub: true, src: 'Google reviews visible on Dec 10, 2026, each read and coded by theme. Counts shown as n of N.', table: { head: ['Theme', 'All time', 'Past 24 months'], rows: rows.map(r => [r.label, r.all + ' of ' + FB.n_all, r.rec + ' of ' + FB.n_rec]), num: [1, 2] } });
+  dumbbell(c, { rows: rows.map(r => ({ label: r.label, a: r.all / FB.n_all, b: r.rec / FB.n_rec, at: r.all + ' of ' + FB.n_all, bt: r.rec + ' of ' + FB.n_rec })), aName: 'All time', bName: 'Past 24 months' });
+}
+
+/* ================================================================ INITIATIVES, NOTES */
+function renderStatic() {
+  const ini = D.initiatives;
+  $('#init-title').textContent = ini.length + ' initiatives, ' + ini.filter(x => x.status !== 'Not started').length + ' started';
+  const physWait = Math.round(median(phys().map(p => p.arrival_to_provider_median_min))), physP90 = Math.round(median(phys().map(p => p.arrival_to_provider_p90_min)));
+  const BASE = { elig: fmt.pct(P.elig_verified_48h[M]), pos: fmt.pct(P.pos_collection_rate[M]), tna: physTNA() + ' days', wait: physWait + ' / ' + physP90 + ' min', refill: 'Not tracked yet', reply: fmt.pct(FB.replied_rec / FB.n_rec), recruit: PEO.searches.length + ' open, 1 stalled' };
+  $('#init-wrap').replaceChildren(buildTable({ head: ['Initiative', 'Owner', 'Due, days from start', 'Measure on this dashboard', 'Now', 'Target', 'Status'], rows: ini.map(x => [x.name, x.owner, x.due, x.metric, BASE[x.base] || '—', x.target, h('span', { class: 'status none', style: 'white-space:nowrap' }, x.status)]) }));
+  const cd = $('#cadence'); cd.replaceChildren(); D.cadence.forEach(x => { const li = h('li'); const mn = h('div', { class: 'min' }, String(x.min)); mn.append(h('small', {}, ' min')); const b = h('div'); b.append(h('b', {}, x.what), h('span', { class: 'small' }, x.how)); li.append(mn, b); cd.append(li); });
+  $('#raci').replaceChildren(buildTable({ head: ['Manager', 'Owns', 'Reports weekly'], rows: D.raci.map(r => [r.role, r.owns, r.reports]) }));
+  const df = $('#defs'); df.replaceChildren(); D.definitions.forEach(([k, v]) => df.append(h('dt', {}, k), h('dd', {}, v)));
+  const mp = $('#method-public'); mp.replaceChildren(); D.method.public.forEach(p => mp.append(h('p', { class: 'small' }, p)));
+  const ms = $('#method-synth'); ms.replaceChildren(); D.method.synthetic.forEach(p => ms.append(h('p', { class: 'small' }, p)));
+  const sr = $('#sources'); sr.replaceChildren(); D.sources.forEach(x => { const li = h('li'); li.append(document.createTextNode(x.text.replace(/^\d+\.\s*/, '') + ' ')); if (x.url) li.append(h('a', { href: x.url, target: '_blank', rel: 'noopener' }, new URL(x.url).hostname.replace(/^www\./, '') + ' ↗')); sr.append(li); });
+}
+
+/* ================================================================ CALCULATORS */
+function calculator(el, spec) {
+  el.replaceChildren(); const vals = {}; const g = h('div', { class: 'calc' });
+  spec.inputs.forEach(inp => { vals[inp.k] = inp.v; const id = 'in-' + inp.k; const lab = h('label', { for: id }, inp.label); const box = h('input', { id, type: 'number', step: inp.step || 'any', value: inp.v, inputmode: 'decimal' }); box.oninput = () => { vals[inp.k] = parseFloat(box.value) || 0; out(); }; g.append(lab, box); });
+  const o = h('div', { class: 'calc-out', role: 'status', 'aria-live': 'polite' }); el.append(g, o, h('p', { class: 'calc-note' }, spec.note));
+  function out() { const r = spec.calc(vals); o.replaceChildren(h('div', { class: 'res' }, fmt.usd(r.low) + ' to ' + fmt.usd(r.high) + ' a year'), h('p', {}, r.explain)); }
+  out();
+}
+function renderCalcs() {
+  const ins = sum(P.by_line['Medical']) + sum(P.by_line['Mohs & surgical']), A = D.assumptions;
+  calculator($('#calc1'), {
+    inputs: [
+      { k: 'ins', label: 'Insurance-based collections per year ($)', v: Math.round(ins / 1000) * 1000, step: 10000 },
+      { k: 'pr', label: 'Share owed by patients (%)', v: A.patient_resp_pct, step: 1 },
+      { k: 'uncol', label: 'Patient balances never collected today (%)', v: A.patient_uncollected_pct, step: 1 },
+      { k: 'cut', label: 'Reduction from collecting at the visit, low case (%)', v: A.uncollected_cut_low, step: 5 },
+      { k: 'cut2', label: 'Reduction, high case (%)', v: A.uncollected_cut_high, step: 5 },
+      { k: 'claims', label: 'Claims per year', v: A.claims_per_year, step: 1000 },
+      { k: 'den', label: 'Claims denied for eligibility (%)', v: A.elig_denial_pct, step: 0.5 },
+      { k: 'rework', label: 'Cost to rework a denied claim ($)', v: A.rework_cost, step: 1 },
+    ],
+    note: A.calc1_note,
+    calc: v => { const bad = v.ins * v.pr / 100 * v.uncol / 100, den = v.claims * v.den / 100 * v.rework * 0.6;
+      return { low: bad * v.cut / 100 + den * 0.5, high: bad * v.cut2 / 100 + den, explain: 'Recovered patient balances ' + fmt.usd(bad * v.cut / 100) + ' to ' + fmt.usd(bad * v.cut2 / 100) + ', plus avoided rework on eligibility denials ' + fmt.usd(den * 0.5) + ' to ' + fmt.usd(den) + '.' }; },
+  });
+  calculator($('#calc2'), {
+    inputs: [
+      { k: 'mds', label: 'Physicians with booked-out templates', v: 3, step: 1 },
+      { k: 'days', label: 'Clinic days per physician per year', v: A.md_clinic_days, step: 5 },
+      { k: 'shift', label: 'Routine returns moved to a PA/NP per physician-day, low case', v: A.shift_low, step: 1 },
+      { k: 'shift2', label: 'Routine returns moved, high case', v: A.shift_high, step: 1 },
+      { k: 'delta', label: 'Added value per physician slot given to a new patient or procedure ($)', v: A.slot_value_delta, step: 5 },
+      { k: 'fill', label: 'Cancelled slots refilled per clinic day, practice-wide', v: A.refill_per_day, step: 0.5 },
+      { k: 'visit', label: 'Average collections per visit ($)', v: A.avg_visit_collections, step: 5 },
+    ],
+    note: A.calc2_note,
+    calc: v => { const a = v.mds * v.days * v.delta, fill = v.fill * A.practice_days * v.visit;
+      return { low: a * v.shift + fill * 0.5, high: a * v.shift2 + fill, explain: 'Physician time redirected ' + fmt.usd(a * v.shift) + ' to ' + fmt.usd(a * v.shift2) + ', plus refilled cancellations ' + fmt.usd(fill * 0.5) + ' to ' + fmt.usd(fill) + '.' }; },
+  });
+}
+
+/* ================================================================ NAV, EXPORT */
+const RENDER = { summary: renderSummary, finance: renderFinance, billing: renderBilling, scheduling: renderScheduling, providers: renderProviders, cosmetic: renderCosmetic, people: renderPeople, patients: renderPatients };
+let VIEW = 'summary';
+function renderCurrent() { colors(); (RENDER[VIEW] || (() => {}))(); }
+function renderAll() { colors(); Object.values(RENDER).forEach(f => f()); }
+function switchView(v) {
+  VIEW = v;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  const cur = document.querySelector('nav.tabs button[data-view="' + v + '"]'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  document.querySelectorAll('section.view').forEach(sct => sct.classList.toggle('on', sct.id === 'v-' + v));
+  hideTip(); renderCurrent(); if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v); scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => switchView(b.dataset.view));
+$('#print-btn').onclick = () => { document.querySelectorAll('section.view').forEach(sct => sct.classList.add('on')); renderAll(); setTimeout(() => { print(); document.querySelectorAll('section.view').forEach(sct => sct.classList.toggle('on', sct.id === 'v-' + VIEW)); }, 50); };
+$('#export-btn').onclick = () => {
+  const cols = [['Month', i => D.labels_long[i]], ['Net collections', i => P.collections[i]], ['Budget', i => P.budget[i]], ['Operating margin', i => P.margin[i]], ['Cash on hand', i => P.cash_end[i]], ['Days in A/R', i => P.ar_days[i]], ['Net collection rate', i => P.net_collection_rate[i]], ['Verified 48h+ ahead', i => P.elig_verified_48h[i]], ['Collected at visit', i => P.pos_collection_rate[i]], ['Denial rate', i => P.denial_rate[i]], ['Staff cost %', i => PEO.labor_cost_pct[i]], ['Visits', i => P.visits[i]], ['Cosmetic revenue', i => P.by_line['Cosmetic'][i]], ['90-day rebooking', i => COS.rebook_90d[i]]];
+  const lines = ['# Illustrative (synthetic) data from the Bellaire dashboard prototype; not Bellaire actuals', cols.map(c => c[0]).join(',')].concat(D.months.map((_, i) => cols.map(c => c[1](i)).join(',')));
+  const a = h('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: 'bellaire-dashboard-prototype-illustrative.csv' }); document.body.append(a); a.click(); a.remove();
+};
+const sel = $('#month'); D.labels_long.forEach((l, i) => sel.append(h('option', { value: i }, l))); sel.value = M;
+function asof() { $('#asof').replaceChildren(document.createTextNode('Data through ' + D.labels_long[M] + '. Figures are illustrative except where marked public data (Google reviews and the online booking page, Dec 10, 2026).')); }
+sel.onchange = () => { M = +sel.value; asof(); renderCurrent(); };
+const ps = $('#prov-sel'); D.providers.forEach(p => ps.append(h('option', { value: p.id }, p.label + (p.start ? ' (new, started ' + p.start + ')' : '')))); ps.value = SEL;
+ps.onchange = () => { SEL = ps.value; renderProviders(); };
+asof(); colors(); renderStatic(); renderCalcs();
+const startView = location.hash.slice(1); if (startView && document.getElementById('v-' + startView)) switchView(startView); else renderCurrent();
+addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v !== VIEW && document.getElementById('v-' + v)) switchView(v); });
+let rz, lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz); rz = setTimeout(renderCurrent, 200); });
+if (document.fonts) document.fonts.ready.then(renderCurrent);
+</script>
+</body>
+</html>
